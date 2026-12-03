@@ -1,0 +1,558 @@
+import crypto from 'node:crypto';
+import Stripe from 'stripe';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { POST as polarWebhookPOST } from '@/app/api/webhooks/polar/route';
+import {
+  localAuthenticateUser,
+  localCompletePasswordReset,
+  localCreatePasswordResetToken,
+  localSignUpUser,
+  localVerifyEmailToken,
+  signSessionToken,
+  verifySessionToken,
+} from '@/lib/auth/session';
+import { resetLocalDbForTests } from '@/lib/db/local-sqlite';
+import {
+  createCrmLead,
+  createExperiment,
+  createUserTask,
+  deleteUserTask,
+  getUserSubscription,
+  listBillingEvents,
+  listCrmLeads,
+  listUserTasks,
+  updateUserTask,
+  upsertStartupAndSeedRoadmap,
+  upsertSubscriptionFromServer,
+} from '@/lib/db/repository';
+import { getAdminOverview } from '@/lib/db/admin-repository';
+import { getEffectivePlan, hasFeatureAccess } from '@/lib/entitlements';
+import { processStripeWebhookEvent } from '@/lib/stripe/webhook-processor';
+
+describe('FounderFlow Core Platform Tests', () => {
+  beforeEach(() => {
+    process.env.FOUNDERFLOW_SQLITE_PATH = ':memory:';
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    resetLocalDbForTests();
+  });
+
+  it('handles signup, email verification, login, session signing, and password reset', () => {
+    const { profile, verificationToken } = localSignUpUser({
+      email: 'alice@saas.io',
+      password: 'Password123!',
+      fullName: 'Alice Founder',
+    });
+
+    expect(profile.email).toBe('alice@saas.io');
+    expect(profile.role).toBe('admin'); // First user bootstrapped as admin in local dev
+    expect(localVerifyEmailToken(verificationToken)).toBe(true);
+
+    const auth = localAuthenticateUser('alice@saas.io', 'Password123!');
+    expect(auth.emailVerified).toBe(true);
+
+    expect(() => localAuthenticateUser('alice@saas.io', 'WrongPass')).toThrow();
+
+    const token = signSessionToken({
+      uid: profile.id,
+      email: profile.email,
+      exp: Math.floor(Date.now() / 1000) + 3600,
+    });
+    const verifiedPayload = verifySessionToken(token);
+    expect(verifiedPayload?.uid).toBe(profile.id);
+    expect(verifySessionToken(`${token}tampered`)).toBeNull();
+
+    const resetToken = localCreatePasswordResetToken('alice@saas.io');
+    expect(resetToken).toBeTruthy();
+    expect(localCompletePasswordReset(resetToken!, 'NewStrongPass99!')).toBe(true);
+    expect(() => localAuthenticateUser('alice@saas.io', 'NewStrongPass99!')).not.toThrow();
+  });
+
+  it('seeds 14-phase roadmap on onboarding, supports task creation/completion, and enforces user data isolation', async () => {
+    const alice = localSignUpUser({
+      email: 'alice@founderflow.test',
+      password: 'Password123!',
+      fullName: 'Alice',
+    }).profile;
+
+    const bob = localSignUpUser({
+      email: 'bob@founderflow.test',
+      password: 'Password123!',
+      fullName: 'Bob',
+    }).profile;
+
+    expect(alice.role).toBe('admin');
+    expect(bob.role).toBe('founder');
+
+    const { startup, seededTasksCount } = await upsertStartupAndSeedRoadmap(alice.id, {
+      name: 'PulseAI',
+      websiteUrl: 'https://pulse.ai',
+      description: 'AI analytics for SaaS founders.',
+      category: 'AI SaaS',
+      stage: 'Product development completed',
+      goals: ['Get first 10 customers'],
+      marketingExperience: 'Beginner',
+    });
+
+    expect(startup.name).toBe('PulseAI');
+    expect(seededTasksCount).toBe(42);
+
+    const customTask = await createUserTask(alice.id, {
+      startupId: startup.id,
+      phaseNumber: 1,
+      title: 'Interview 5 target users',
+      priority: 'high',
+    });
+
+    const completed = await updateUserTask(alice.id, customTask.id, { status: 'completed' });
+    expect(completed?.status).toBe('completed');
+    expect(completed?.completedAt).toBeTruthy();
+
+    // User isolation: Bob cannot read, update, or delete Alice's tasks or CRM leads
+    const bobTasks = await listUserTasks(bob.id);
+    expect(bobTasks.length).toBe(0);
+    expect(await updateUserTask(bob.id, customTask.id, { status: 'not_started' })).toBeNull();
+    expect(await deleteUserTask(bob.id, customTask.id)).toBe(false);
+
+    await createCrmLead(alice.id, {
+      startupId: startup.id,
+      name: 'Sam Buyer',
+      company: 'Acme Inc',
+      website: '',
+      contactSource: 'Cold Email',
+      email: 'sam@acme.io',
+      socialProfile: '',
+      contactDate: null,
+      followUpDate: null,
+      status: 'converted',
+      demoBooked: true,
+      converted: true,
+      revenueCents: 9900,
+      notes: 'Closed starter deal',
+    });
+
+    const bobLeads = await listCrmLeads(bob.id);
+    expect(bobLeads.length).toBe(0);
+  });
+
+  it('enforces subscription entitlements and processes signed Stripe webhooks accurately', async () => {
+    const user = localSignUpUser({
+      email: 'billing@saas.io',
+      password: 'Password123!',
+      fullName: 'Billing Tester',
+    }).profile;
+
+    // Inactive free user has no Starter or Pro access
+    let sub = await getUserSubscription(user.id);
+    expect(getEffectivePlan(sub)).toBe('free');
+    expect(hasFeatureAccess(sub, 'launch_directory')).toBe(false);
+    expect(hasFeatureAccess(sub, 'competitor_tracker')).toBe(false);
+
+    // Verify Stripe webhook signature construction & parsing
+    const stripe = new Stripe('sk_test_mock_key_1234567890');
+    const webhookSecret = 'whsec_test_secret_12345';
+    const payload = JSON.stringify({
+      id: 'evt_checkout_1',
+      object: 'event',
+      type: 'checkout.session.completed',
+      data: {
+        object: {
+          id: 'cs_test_1',
+          object: 'checkout.session',
+          customer: 'cus_test_123',
+          subscription: 'sub_test_123',
+          amount_total: 2499,
+          currency: 'usd',
+          metadata: {
+            userId: user.id,
+            plan: 'pro',
+            interval: 'month',
+          },
+        },
+      },
+    });
+
+    const header = stripe.webhooks.generateTestHeaderString({
+      payload,
+      secret: webhookSecret,
+    });
+
+    const verifiedEvent = stripe.webhooks.constructEvent(payload, header, webhookSecret);
+    await processStripeWebhookEvent(verifiedEvent);
+
+    sub = await getUserSubscription(user.id);
+    expect(getEffectivePlan(sub)).toBe('pro');
+    expect(hasFeatureAccess(sub, 'launch_directory')).toBe(true);
+    expect(hasFeatureAccess(sub, 'competitor_tracker')).toBe(true);
+    expect(hasFeatureAccess(sub, 'analytics_advanced')).toBe(true);
+
+    // Downgrade to starter and check Pro gating
+    await upsertSubscriptionFromServer({
+      userId: user.id,
+      plan: 'starter',
+      billingInterval: 'month',
+      status: 'active',
+    });
+    sub = await getUserSubscription(user.id);
+    expect(getEffectivePlan(sub)).toBe('starter');
+    expect(hasFeatureAccess(sub, 'launch_directory')).toBe(true);
+    expect(hasFeatureAccess(sub, 'competitor_tracker')).toBe(false);
+
+    // Simulate failed invoice webhook -> past_due revokes active entitlement
+    const failedPayload = JSON.stringify({
+      id: 'evt_fail_1',
+      object: 'event',
+      type: 'invoice.payment_failed',
+      data: {
+        object: {
+          id: 'in_fail_1',
+          object: 'invoice',
+          customer: 'cus_test_123',
+          amount_due: 999,
+          currency: 'usd',
+        },
+      },
+    });
+    const failedHeader = stripe.webhooks.generateTestHeaderString({
+      payload: failedPayload,
+      secret: webhookSecret,
+    });
+    const failedEvt = stripe.webhooks.constructEvent(failedPayload, failedHeader, webhookSecret);
+    // Attach stripeCustomerId so lookup matches
+    await upsertSubscriptionFromServer({
+      userId: user.id,
+      plan: 'starter',
+      billingInterval: 'month',
+      status: 'active',
+      stripeCustomerId: 'cus_test_123',
+    });
+    await processStripeWebhookEvent(failedEvt);
+    sub = await getUserSubscription(user.id);
+    expect(sub?.status).toBe('past_due');
+    expect(getEffectivePlan(sub)).toBe('free');
+  });
+
+  it('aggregates admin metrics accurately and stores experiments', async () => {
+    const admin = localSignUpUser({
+      email: 'admin@founderflow.test',
+      password: 'Password123!',
+      fullName: 'Admin',
+    }).profile;
+    const starterUser = localSignUpUser({
+      email: 'starter@founderflow.test',
+      password: 'Password123!',
+      fullName: 'Starter User',
+    }).profile;
+
+    await upsertSubscriptionFromServer({
+      userId: admin.id,
+      plan: 'pro',
+      billingInterval: 'month',
+      status: 'active',
+    });
+    await upsertSubscriptionFromServer({
+      userId: starterUser.id,
+      plan: 'starter',
+      billingInterval: 'month',
+      status: 'active',
+    });
+
+    const exp = await createExperiment(starterUser.id, {
+      startupId: null,
+      title: 'Reddit r/SaaS breakdown',
+      channel: 'Reddit',
+      objective: 'Get 20 beta signups',
+      hypothesis: 'Founder breakdown drives high-intent trials',
+      budgetCents: 0,
+      startDate: null,
+      endDate: null,
+      visitors: 240,
+      signups: 18,
+      activatedUsers: 11,
+      payingCustomers: 3,
+      status: 'completed',
+      resultSummary: 'Strong organic traction',
+      lessonsLearned: 'Include workflow GIF in comments',
+    });
+    expect(exp.payingCustomers).toBe(3);
+
+    const overview = await getAdminOverview();
+    expect(overview.totalUsers).toBe(2);
+    expect(overview.activeSubscriptions).toBe(2);
+    expect(overview.proSubscribers).toBe(1);
+    expect(overview.starterSubscribers).toBe(1);
+    expect(overview.estimatedMrrCents).toBe(1499 + 599);
+  });
+
+  it('verifies Polar webhook signatures, handles all 12 lifecycle events, enforces idempotency, and syncs entitlements', async () => {
+    const polarSecret = 'whsec_cG9sYXJfdGVzdF9zZWNyZXRfa2V5XzEyMzQ1Njc4OTA=';
+    process.env.POLAR_WEBHOOK_SECRET = polarSecret;
+    process.env.POLAR_PRODUCT_STARTER_MONTHLY = 'prod_starter_mo';
+    process.env.POLAR_PRODUCT_STARTER_ANNUAL = 'prod_starter_yr';
+    process.env.POLAR_PRODUCT_PRO_MONTHLY = 'prod_pro_mo';
+
+    const user = localSignUpUser({
+      email: 'polarfounder@founderflow.test',
+      password: 'Password123!',
+      fullName: 'Polar Founder',
+    }).profile;
+
+    const signStandardWebhook = (
+      webhookId: string,
+      rawBody: string,
+      secretValue = polarSecret,
+      timestampSec = Math.floor(Date.now() / 1000)
+    ) => {
+      const signedContent = `${webhookId}.${timestampSec}.${rawBody}`;
+      const base64Part = secretValue.startsWith('whsec_')
+        ? Buffer.from(secretValue.slice('whsec_'.length), 'base64')
+        : Buffer.from(secretValue, 'utf8');
+      const sig = crypto
+        .createHmac('sha256', base64Part)
+        .update(signedContent)
+        .digest('base64');
+
+      return {
+        'content-type': 'application/json',
+        'webhook-id': webhookId,
+        'webhook-timestamp': String(timestampSec),
+        'webhook-signature': `v1,${sig}`,
+      };
+    };
+
+    const sendSignedWebhook = async (
+      webhookId: string,
+      type: string,
+      data: Record<string, unknown>
+    ) => {
+      const rawBody = JSON.stringify({
+        type,
+        timestamp: new Date().toISOString(),
+        api_version: '2026-10',
+        data,
+      });
+      const req = new Request('http://localhost:3000/api/webhooks/polar', {
+        method: 'POST',
+        headers: signStandardWebhook(webhookId, rawBody),
+        body: rawBody,
+      });
+      return polarWebhookPOST(req);
+    };
+
+    // 1. Missing headers -> 400
+    const missingHeadersRes = await polarWebhookPOST(
+      new Request('http://localhost:3000/api/webhooks/polar', {
+        method: 'POST',
+        body: '{}',
+      })
+    );
+    expect(missingHeadersRes.status).toBe(400);
+
+    // 2. Invalid signature -> 403
+    const badSigRes = await polarWebhookPOST(
+      new Request('http://localhost:3000/api/webhooks/polar', {
+        method: 'POST',
+        headers: {
+          'webhook-id': 'msg_bad_sig',
+          'webhook-timestamp': String(Math.floor(Date.now() / 1000)),
+          'webhook-signature': 'v1,invalid_signature_base64',
+        },
+        body: JSON.stringify({ type: 'subscription.created', data: {} }),
+      })
+    );
+    expect(badSigRes.status).toBe(403);
+
+    const baseSub = {
+      id: 'polar_sub_1',
+      status: 'trialing',
+      recurring_interval: 'month',
+      current_period_end: '2026-12-31T00:00:00.000Z',
+      cancel_at_period_end: false,
+      ended_at: null,
+      customer_id: 'polar_cus_1',
+      product_id: 'prod_starter_mo',
+      amount: 599,
+      currency: 'usd',
+      metadata: { userId: user.id },
+      customer: {
+        id: 'polar_cus_1',
+        external_id: user.id,
+        email: user.email,
+        metadata: {},
+      },
+      product: { id: 'prod_starter_mo', name: 'FounderFlow Starter', metadata: {} },
+    };
+
+    // subscription.created -> starter trialing
+    let res = await sendSignedWebhook('msg_1_created', 'subscription.created', baseSub);
+    expect(res.status).toBe(200);
+    let sub = await getUserSubscription(user.id);
+    expect(sub?.paymentProvider).toBe('polar');
+    expect(sub?.status).toBe('trialing');
+    expect(getEffectivePlan(sub)).toBe('starter');
+
+    // Duplicate delivery with identical webhook-id -> duplicate, no duplicate billing event
+    const dupRes = await sendSignedWebhook('msg_1_created', 'subscription.created', baseSub);
+    expect(dupRes.status).toBe(200);
+    const dupJson = (await dupRes.json()) as { received: boolean; status: string };
+    expect(dupJson).toMatchObject({ received: true, status: 'duplicate' });
+    expect((await listBillingEvents(user.id)).length).toBe(1);
+
+    // subscription.active -> Pro monthly
+    res = await sendSignedWebhook('msg_2_active', 'subscription.active', {
+      ...baseSub,
+      status: 'active',
+      product_id: 'prod_pro_mo',
+      amount: 1499,
+      product: { id: 'prod_pro_mo', name: 'FounderFlow Pro', metadata: {} },
+    });
+    expect(res.status).toBe(200);
+    sub = await getUserSubscription(user.id);
+    expect(sub?.status).toBe('active');
+    expect(getEffectivePlan(sub)).toBe('pro');
+    expect(hasFeatureAccess(sub, 'competitor_tracker')).toBe(true);
+
+    // subscription.paused -> paused revokes active paid entitlements
+    res = await sendSignedWebhook('msg_3_paused', 'subscription.paused', {
+      ...baseSub,
+      status: 'paused',
+      product_id: 'prod_pro_mo',
+    });
+    expect(res.status).toBe(200);
+    sub = await getUserSubscription(user.id);
+    expect(sub?.status).toBe('paused');
+    expect(getEffectivePlan(sub)).toBe('free');
+    expect(hasFeatureAccess(sub, 'competitor_tracker')).toBe(false);
+
+    // subscription.resumed -> active Pro restored
+    res = await sendSignedWebhook('msg_4_resumed', 'subscription.resumed', {
+      ...baseSub,
+      status: 'active',
+      product_id: 'prod_pro_mo',
+    });
+    expect(res.status).toBe(200);
+    sub = await getUserSubscription(user.id);
+    expect(sub?.status).toBe('active');
+    expect(getEffectivePlan(sub)).toBe('pro');
+
+    // subscription.past_due -> past_due revokes paid entitlements
+    res = await sendSignedWebhook('msg_5_past_due', 'subscription.past_due', {
+      ...baseSub,
+      status: 'past_due',
+      product_id: 'prod_pro_mo',
+    });
+    expect(res.status).toBe(200);
+    sub = await getUserSubscription(user.id);
+    expect(sub?.status).toBe('past_due');
+    expect(getEffectivePlan(sub)).toBe('free');
+
+    // subscription.cycled -> renewal restores active Pro with new period end
+    res = await sendSignedWebhook('msg_6_cycled', 'subscription.cycled', {
+      ...baseSub,
+      status: 'active',
+      product_id: 'prod_pro_mo',
+      current_period_end: '2027-01-31T00:00:00.000Z',
+    });
+    expect(res.status).toBe(200);
+    sub = await getUserSubscription(user.id);
+    expect(sub?.status).toBe('active');
+    expect(sub?.currentPeriodEnd).toBe('2027-01-31T00:00:00.000Z');
+
+    // subscription.updated -> switches to starter annual
+    res = await sendSignedWebhook('msg_7_updated', 'subscription.updated', {
+      ...baseSub,
+      status: 'active',
+      recurring_interval: 'year',
+      product_id: 'prod_starter_yr',
+      amount: 5999,
+    });
+    expect(res.status).toBe(200);
+    sub = await getUserSubscription(user.id);
+    expect(sub?.plan).toBe('starter');
+    expect(sub?.billingInterval).toBe('year');
+
+    // subscription.canceled -> period-end cancellation keeps access active until revocation
+    res = await sendSignedWebhook('msg_8_canceled', 'subscription.canceled', {
+      ...baseSub,
+      status: 'active',
+      product_id: 'prod_starter_yr',
+      cancel_at_period_end: true,
+    });
+    expect(res.status).toBe(200);
+    sub = await getUserSubscription(user.id);
+    expect(sub?.status).toBe('active');
+    expect(sub?.cancelAtPeriodEnd).toBe(true);
+
+    // subscription.uncanceled -> clears cancelAtPeriodEnd
+    res = await sendSignedWebhook('msg_9_uncanceled', 'subscription.uncanceled', {
+      ...baseSub,
+      status: 'active',
+      product_id: 'prod_starter_yr',
+      cancel_at_period_end: false,
+    });
+    expect(res.status).toBe(200);
+    sub = await getUserSubscription(user.id);
+    expect(sub?.status).toBe('active');
+    expect(sub?.cancelAtPeriodEnd).toBe(false);
+
+    // subscription.revoked -> immediately cancels access
+    res = await sendSignedWebhook('msg_10_revoked', 'subscription.revoked', {
+      ...baseSub,
+      status: 'canceled',
+      product_id: 'prod_starter_yr',
+      ended_at: '2026-12-15T00:00:00.000Z',
+    });
+    expect(res.status).toBe(200);
+    sub = await getUserSubscription(user.id);
+    expect(sub?.status).toBe('canceled');
+    expect(getEffectivePlan(sub)).toBe('free');
+
+    // order.paid -> reactivates plan + logs order.paid billing event
+    res = await sendSignedWebhook('msg_11_order_paid', 'order.paid', {
+      id: 'polar_ord_1',
+      status: 'paid',
+      paid: true,
+      total_amount: 1499,
+      refunded_amount: 0,
+      currency: 'usd',
+      customer_id: 'polar_cus_1',
+      product_id: 'prod_pro_mo',
+      subscription_id: 'polar_sub_1',
+      metadata: {},
+      customer: { id: 'polar_cus_1', email: user.email },
+      product: { id: 'prod_pro_mo', name: 'FounderFlow Pro' },
+    });
+    expect(res.status).toBe(200);
+    sub = await getUserSubscription(user.id);
+    expect(sub?.status).toBe('active');
+    expect(getEffectivePlan(sub)).toBe('pro');
+
+    // order.refunded -> full refund revokes active access + logs refund
+    res = await sendSignedWebhook('msg_12_order_refunded', 'order.refunded', {
+      id: 'polar_ord_1',
+      status: 'refunded',
+      paid: true,
+      total_amount: 1499,
+      refunded_amount: 1499,
+      currency: 'usd',
+      customer_id: 'polar_cus_1',
+      product_id: 'prod_pro_mo',
+      subscription_id: 'polar_sub_1',
+      metadata: {},
+      customer: { id: 'polar_cus_1', email: user.email },
+    });
+    expect(res.status).toBe(200);
+    sub = await getUserSubscription(user.id);
+    expect(sub?.status).toBe('canceled');
+    expect(getEffectivePlan(sub)).toBe('free');
+
+    const history = await listBillingEvents(user.id);
+    expect(history.length).toBe(12);
+    expect(history[0]?.eventType).toBe('order.refunded');
+
+    delete process.env.POLAR_WEBHOOK_SECRET;
+    delete process.env.POLAR_PRODUCT_STARTER_MONTHLY;
+    delete process.env.POLAR_PRODUCT_STARTER_ANNUAL;
+    delete process.env.POLAR_PRODUCT_PRO_MONTHLY;
+  });
+});

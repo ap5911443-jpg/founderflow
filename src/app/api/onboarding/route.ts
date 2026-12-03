@@ -1,0 +1,48 @@
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
+import { AuthError, requireAuthContext } from '@/lib/auth/session';
+import { upsertStartupAndSeedRoadmap } from '@/lib/db/repository';
+
+const onboardingSchema = z.object({
+  name: z.string().min(1, 'SaaS name is required.').max(120),
+  websiteUrl: z.string().max(250).optional().default(''),
+  description: z.string().min(5, 'Please provide a brief description of your SaaS.').max(1000),
+  category: z.string().min(1),
+  stage: z.string().min(1),
+  goals: z.array(z.string()).min(1, 'Select at least one growth goal.'),
+  marketingExperience: z.string().min(1),
+});
+
+export async function POST(req: Request) {
+  try {
+    const ctx = await requireAuthContext();
+    const body = await req.json();
+    const parsed = onboardingSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message || 'Invalid onboarding details.' },
+        { status: 400 }
+      );
+    }
+
+    const result = await upsertStartupAndSeedRoadmap(ctx.userId, {
+      name: parsed.data.name,
+      websiteUrl: parsed.data.websiteUrl || '',
+      description: parsed.data.description,
+      category: parsed.data.category,
+      stage: parsed.data.stage,
+      goals: parsed.data.goals,
+      marketingExperience: parsed.data.marketingExperience,
+    });
+
+    return NextResponse.json({
+      startup: result.startup,
+      seededTasksCount: result.seededTasksCount,
+    });
+  } catch (err) {
+    if (err instanceof AuthError) {
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
+    return NextResponse.json({ error: 'Failed to save onboarding.' }, { status: 500 });
+  }
+}
