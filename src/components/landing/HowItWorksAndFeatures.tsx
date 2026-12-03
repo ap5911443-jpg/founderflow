@@ -3,48 +3,17 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
-  Activity,
   BarChart3,
   CheckCircle2,
-  Compass,
   FlaskConical,
   Globe,
-  Megaphone,
   Search,
-  Sparkles,
   UserCheck,
   Users,
 } from 'lucide-react';
 import { ScrollReveal } from '@/components/motion/MotionPrimitives';
 import { PlatformBadgeIcon } from '@/components/ui/PlatformIcons';
 import { LAUNCH_PLATFORMS, ROADMAP_PHASES } from '@/lib/seed-data';
-
-const STEPS = [
-  {
-    num: 'STEP 01',
-    title: 'Set up your startup',
-    description: 'Tell us about your SaaS, audience, industry and business stage.',
-    icon: Sparkles,
-  },
-  {
-    num: 'STEP 02',
-    title: 'Follow your roadmap',
-    description: 'Get a chronological action plan with tasks, instructions and milestones.',
-    icon: Compass,
-  },
-  {
-    num: 'STEP 03',
-    title: 'Execute your marketing',
-    description: 'Discover launch platforms, communities, marketing strategies and customer acquisition opportunities.',
-    icon: Megaphone,
-  },
-  {
-    num: 'STEP 04',
-    title: 'Track your growth',
-    description: 'Monitor experiments, customers, conversion, revenue and progress.',
-    icon: Activity,
-  },
-];
 
 export function HowItWorksAndFeatures() {
   const [dirSearch, setDirSearch] = useState('');
@@ -56,57 +25,8 @@ export function HowItWorksAndFeatures() {
 
   return (
     <>
-      {/* SECTION E — HOW FOUNDERFLOW WORKS (STALKR LIGHT EDITORIAL BAND) */}
-      <section
-        id="how-it-works"
-        className="relative overflow-hidden border-t border-zinc-200/70 bg-[#fbfbfa] px-4 sm:px-6 py-16 sm:py-24 text-zinc-900 md:py-32"
-      >
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 ff-grain opacity-65" />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 h-[380px] w-[760px] rounded-full bg-[#ff5a00]/8 blur-[120px]"
-        />
-        <div className="relative mx-auto max-w-[1200px]">
-          <ScrollReveal className="max-w-2xl">
-            <span className="font-mono text-xs font-medium uppercase tracking-widest text-[#ff5a00]">
-              How FounderFlow Works
-            </span>
-            <h2 className="mt-3 text-[32px] sm:text-[44px] font-semibold tracking-[-0.03em] leading-[1.08] text-zinc-900">
-              From finished code to repeatable revenue.
-            </h2>
-            <p className="mt-4 text-[16px] text-zinc-500 leading-relaxed">
-              Four structured stages turn overwhelming post-launch ambiguity into daily execution.
-            </p>
-          </ScrollReveal>
-
-          <div className="relative mt-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            <div
-              aria-hidden="true"
-              className="hidden lg:block absolute top-11 left-[12%] right-[12%] h-px bg-gradient-to-r from-zinc-200 via-[#ff5a00]/55 to-zinc-200"
-            />
-            {STEPS.map((st, i) => {
-              const Icon = st.icon;
-              return (
-                <ScrollReveal key={st.num} delay={i * 0.08} className="relative z-10">
-                  <div className="ff-card rounded-2xl p-6 h-full hover:border-zinc-300 hover:-translate-y-0.5 transition-all group">
-                    <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-zinc-900 text-white mb-5 group-hover:bg-[#ff5a00] transition-colors">
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <div className="font-mono text-[11px] font-semibold text-[#ff5a00]">{st.num}</div>
-                    <h3 className="mt-1.5 text-[18px] font-semibold text-zinc-900 tracking-[-0.015em]">
-                      {st.title}
-                    </h3>
-                    <p className="mt-2 text-[14px] text-zinc-500 leading-relaxed">{st.description}</p>
-                  </div>
-                </ScrollReveal>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
       {/* SECTION F — FEATURE SHOWCASE (6 DISTINCT EDITORIAL COMPOSITIONS) */}
-      <section id="features" className="relative z-10 border-b border-zinc-200/70 bg-zinc-50/70 px-4 sm:px-6 py-16 sm:py-24 md:py-32">
+      <section id="features" className="relative z-10 border-y border-zinc-200/70 bg-zinc-50/70 px-4 sm:px-6 py-16 sm:py-24 md:py-32">
         <div className="mx-auto max-w-[1200px] space-y-16 sm:space-y-24">
           <ScrollReveal className="max-w-2xl">
             <span className="font-mono text-xs font-medium uppercase tracking-widest text-[#ff5a00]">

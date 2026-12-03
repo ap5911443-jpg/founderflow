@@ -8,7 +8,6 @@ import { FounderFlowLogo } from '@/components/brand/FounderFlowLogo';
 
 const NAV_LINKS = [
   { label: 'Product', href: '#product-preview' },
-  { label: 'How it works', href: '#how-it-works' },
   { label: 'Features', href: '#features' },
   { label: 'Resources', href: '#channels' },
   { label: 'Pricing', href: '#pricing' },
