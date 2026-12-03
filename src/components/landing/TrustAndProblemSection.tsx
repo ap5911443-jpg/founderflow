@@ -14,7 +14,7 @@ const PLATFORM_STRIP = [
   { name: 'YouTube', key: 'youtube' },
   { name: 'GitHub', key: 'github' },
   { name: 'Discord', key: 'discord' },
-  { name: 'Stripe', key: 'stripe' },
+  { name: 'Polar', key: 'polar' },
   { name: 'Analytics', key: 'analytics' },
   { name: 'Hacker News', key: 'hacker-news' },
   { name: 'Indie Hackers', key: 'indie-hackers' },
@@ -89,27 +89,27 @@ export function TrustAndProblemSection() {
   return (
     <>
       {/* SECTION C — TRUST / PLATFORM STRIP */}
-      <section className="relative z-10 -mb-px border-y border-zinc-200/70 bg-zinc-50/70 py-10 overflow-hidden">
-        <div className="mx-auto max-w-[1200px] px-6 text-center mb-6">
-          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-zinc-500">
+      <section className="relative z-10 -mb-px border-y border-zinc-200/70 bg-zinc-50/70 py-10 sm:py-12 overflow-hidden">
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 text-center mb-6 sm:mb-7">
+          <p className="font-mono text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-zinc-600">
             Everything after product development
           </p>
         </div>
 
-        <div className="relative flex overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
-          <div className="animate-marquee flex items-center gap-4 pr-4">
+        <div className="relative flex overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+          <div className="animate-marquee flex items-center gap-4 sm:gap-5 pr-4 sm:pr-5">
             {[...PLATFORM_STRIP, ...PLATFORM_STRIP].map((item, idx) => (
               <div
                 key={`${item.name}-${idx}`}
-                className="inline-flex items-center gap-2.5 rounded-full border border-zinc-200/80 bg-white px-4 py-2 shadow-xs shrink-0"
+                className="inline-flex items-center gap-3 sm:gap-3.5 rounded-full border border-zinc-200/90 bg-white px-4 py-2.5 sm:px-5 sm:py-3 shadow-xs shrink-0"
               >
-                <PlatformBadgeIcon logoKey={item.key} className="h-4 w-4" />
-                <span className="text-xs font-medium text-zinc-700">{item.name}</span>
+                <PlatformBadgeIcon logoKey={item.key} className="h-6 w-6 sm:h-7 sm:w-7 shrink-0" />
+                <span className="text-sm sm:text-base font-semibold tracking-tight text-zinc-800">{item.name}</span>
               </div>
             ))}
           </div>
         </div>
-        <p className="mt-4 text-center text-[11px] text-zinc-400">
+        <p className="mt-5 px-4 text-center text-xs text-zinc-500">
           Supported launch destinations, growth channels &amp; workflow tools — FounderFlow is an independent platform.
         </p>
       </section>

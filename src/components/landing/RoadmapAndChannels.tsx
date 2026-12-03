@@ -378,12 +378,12 @@ export function RoadmapAndChannels() {
                 >
                   <div>
                     <div className="flex items-center justify-between mb-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-100 border border-zinc-200/70 group-hover:bg-zinc-900 group-hover:text-white transition-colors">
-                        <PlatformBadgeIcon logoKey={ch.logoKey} className="h-4.5 w-4.5" />
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-zinc-100 border border-zinc-200/70 group-hover:bg-zinc-900 group-hover:text-white transition-colors">
+                        <PlatformBadgeIcon logoKey={ch.logoKey} className="h-6 w-6" />
                       </div>
                       <span className="font-mono text-[10px] text-zinc-400">{ch.difficulty}</span>
                     </div>
-                    <div className="text-sm font-semibold text-zinc-900">{ch.name}</div>
+                    <div className="text-sm sm:text-base font-semibold text-zinc-900">{ch.name}</div>
                     <div className="mt-1 text-[11.5px] text-zinc-500 leading-snug">{ch.tagline}</div>
                   </div>
                   <div className="mt-3 pt-2.5 border-t border-zinc-200/70 flex items-center justify-between text-[11px] font-medium text-[#ff5a00]">

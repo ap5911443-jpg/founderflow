@@ -194,8 +194,8 @@ export function HeroSection() {
                 delay={chip.delay}
                 className={`hidden xl:flex absolute z-20 ${chip.pos} items-center gap-2 rounded-full border border-zinc-200/90 bg-white px-3 py-1.5 shadow-[0_12px_28px_rgba(24,24,27,0.1)]`}
               >
-                <PlatformBadgeIcon logoKey={chip.key} className="h-4 w-4" />
-                <span className="text-[11.5px] font-medium text-zinc-800">{chip.name}</span>
+                <PlatformBadgeIcon logoKey={chip.key} className="h-5 w-5" />
+                <span className="text-xs font-semibold text-zinc-800">{chip.name}</span>
               </FloatingElement>
             ))}
 
