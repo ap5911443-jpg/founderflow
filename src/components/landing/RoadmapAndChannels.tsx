@@ -263,8 +263,8 @@ export function RoadmapAndChannels() {
                   onClick={() => setActivePhase(phase)}
                   className={`group flex items-center justify-between rounded-2xl border px-4 py-3 text-left transition-all cursor-pointer ${
                     isActive
-                      ? 'border-zinc-900 bg-zinc-900 text-white shadow-[0_12px_28px_rgba(24,24,27,0.16)]'
-                      : 'border-zinc-200/80 bg-white hover:border-zinc-300 text-zinc-900'
+                      ? 'border-[#ff5a00]/70 bg-orange-50/75 text-zinc-900 shadow-[0_10px_24px_rgba(255,90,0,0.10)] ring-1 ring-[#ff5a00]/20'
+                      : 'border-zinc-200/80 bg-white hover:border-zinc-300 hover:bg-zinc-50/70 text-zinc-900'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -276,10 +276,10 @@ export function RoadmapAndChannels() {
                       {phase.phaseNumber}
                     </span>
                     <div className="min-w-0">
-                      <div className={`text-xs sm:text-sm font-semibold truncate ${isActive ? 'text-white' : 'text-zinc-900'}`}>
+                      <div className="text-xs sm:text-sm font-semibold truncate text-zinc-900">
                         {phase.title}
                       </div>
-                      <div className={`text-[11px] truncate ${isActive ? 'text-zinc-300' : 'text-zinc-500'}`}>
+                      <div className={`text-[11px] truncate ${isActive ? 'text-zinc-600' : 'text-zinc-500'}`}>
                         {phase.subtitle}
                       </div>
                     </div>
@@ -294,8 +294,8 @@ export function RoadmapAndChannels() {
             })}
           </div>
 
-          {/* Active Stage Inspector (High-contrast Dark Card) */}
-          <div className="lg:col-span-5 ff-dark-panel rounded-3xl p-5 sm:p-7 text-white lg:sticky lg:top-20">
+          {/* Active Stage Inspector (Light Editorial Card) */}
+          <div className="lg:col-span-5 ff-card-elevated rounded-3xl p-5 sm:p-7 text-zinc-900 lg:sticky lg:top-20">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activePhase.phaseNumber}
@@ -309,20 +309,20 @@ export function RoadmapAndChannels() {
                   <span className="rounded-full bg-[#ff5a00] px-3 py-1 font-mono text-xs font-semibold text-white">
                     Stage {String(activePhase.phaseNumber).padStart(2, '0')} of 14
                   </span>
-                  <span className="text-xs text-zinc-400">{phaseTasks.length} core tasks</span>
+                  <span className="text-xs text-zinc-500">{phaseTasks.length} core tasks</span>
                 </div>
 
                 <div>
-                  <h3 className="text-2xl font-semibold tracking-tight text-white">{activePhase.title}</h3>
-                  <p className="mt-2 text-sm text-zinc-300 leading-relaxed">{activePhase.summary}</p>
+                  <h3 className="text-2xl font-semibold tracking-tight text-zinc-900">{activePhase.title}</h3>
+                  <p className="mt-2 text-sm text-zinc-600 leading-relaxed">{activePhase.summary}</p>
                 </div>
 
-                <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-4">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-emerald-300">
+                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700">
                     <Target className="h-4 w-4" />
                     Expected Outcome
                   </div>
-                  <p className="mt-1 text-xs sm:text-sm text-emerald-100/90">{activePhase.expectedOutcome}</p>
+                  <p className="mt-1 text-xs sm:text-sm text-emerald-900/90">{activePhase.expectedOutcome}</p>
                 </div>
 
                 <div className="space-y-2.5">
@@ -330,17 +330,17 @@ export function RoadmapAndChannels() {
                     Key Action Tasks
                   </div>
                   {phaseTasks.map((task) => (
-                    <div key={task.id} className="rounded-xl border border-white/10 bg-zinc-900/90 p-3">
+                    <div key={task.id} className="rounded-xl border border-zinc-200/80 bg-zinc-50/75 p-3">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-start gap-2">
                           <CheckCircle2 className="h-4 w-4 text-[#ff5a00] shrink-0 mt-0.5" />
-                          <span className="text-xs font-semibold text-white">{task.title}</span>
+                          <span className="text-xs font-semibold text-zinc-900">{task.title}</span>
                         </div>
-                        <span className="inline-flex items-center gap-1 text-[10px] font-mono text-zinc-400 shrink-0">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-mono text-zinc-500 shrink-0">
                           <Clock className="h-3 w-3" /> {task.estimatedMinutes}m
                         </span>
                       </div>
-                      <p className="mt-1 pl-6 text-[11px] text-zinc-400">{task.explanation}</p>
+                      <p className="mt-1 pl-6 text-[11px] text-zinc-600">{task.explanation}</p>
                     </div>
                   ))}
                 </div>
