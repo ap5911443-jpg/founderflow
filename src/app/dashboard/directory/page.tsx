@@ -276,7 +276,7 @@ export default function LaunchDirectoryPage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white border border-zinc-200 shadow-2xl w-full max-w-md rounded-3xl p-6 space-y-4"
+            className="bg-white border border-zinc-200 shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl p-5 sm:p-6 space-y-4"
           >
             <h2 className="text-lg font-semibold text-zinc-900">
               {editingPlatform.name} — Notes &amp; History

@@ -132,7 +132,7 @@ export default function DashboardOverviewPage() {
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-          <div className="rounded-2xl border border-white/10 bg-zinc-900 px-5 py-3.5 min-w-[210px]">
+          <div className="rounded-2xl border border-white/10 bg-zinc-900 px-5 py-3.5 w-full sm:w-auto sm:min-w-[210px]">
             <div className="flex items-center justify-between text-xs text-zinc-400">
               <span>Overall Roadmap</span>
               <span className="font-mono font-bold text-[#ff5a00]">{stats.completionPct}%</span>
@@ -175,7 +175,7 @@ export default function DashboardOverviewPage() {
       )}
 
       {/* KPI Summary Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="ff-card rounded-2xl p-4">
           <div className="flex items-center justify-between text-xs text-zinc-500">
             <span>Tasks Due Today</span>

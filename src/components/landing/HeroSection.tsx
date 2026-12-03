@@ -54,8 +54,8 @@ export function HeroSection() {
         className="pointer-events-none absolute -top-56 left-1/2 h-[620px] w-[1100px] -translate-x-1/2 rounded-full bg-gradient-to-b from-zinc-100/80 to-transparent blur-3xl"
       />
 
-      <div className="relative mx-auto flex min-h-[calc(100svh-3.5rem)] max-w-[1200px] items-center px-6 py-16 md:py-24">
-        <div className="grid w-full grid-cols-1 gap-14 lg:grid-cols-[0.95fr_1.15fr] lg:items-center lg:gap-10">
+      <div className="relative mx-auto flex min-h-[calc(100svh-3.5rem)] max-w-[1200px] items-center px-4 sm:px-6 py-12 sm:py-16 md:py-24">
+        <div className="grid w-full grid-cols-1 gap-10 sm:gap-14 lg:grid-cols-[0.95fr_1.15fr] lg:items-center lg:gap-10">
           {/* LEFT EDITORIAL COLUMN */}
           <div>
             <motion.div
@@ -192,7 +192,7 @@ export function HeroSection() {
                 amplitude={5}
                 duration={5.2 + chip.delay}
                 delay={chip.delay}
-                className={`hidden md:flex absolute z-20 ${chip.pos} items-center gap-2 rounded-full border border-zinc-200/90 bg-white px-3 py-1.5 shadow-[0_12px_28px_rgba(24,24,27,0.1)]`}
+                className={`hidden xl:flex absolute z-20 ${chip.pos} items-center gap-2 rounded-full border border-zinc-200/90 bg-white px-3 py-1.5 shadow-[0_12px_28px_rgba(24,24,27,0.1)]`}
               >
                 <PlatformBadgeIcon logoKey={chip.key} className="h-4 w-4" />
                 <span className="text-[11.5px] font-medium text-zinc-800">{chip.name}</span>
@@ -201,18 +201,18 @@ export function HeroSection() {
 
             <div className="ff-card-elevated rounded-3xl p-4 sm:p-6">
               {/* Top Window Strip */}
-              <div className="flex items-center justify-between gap-2 pb-4 mb-4 border-b border-zinc-200/70">
-                <div className="flex items-center gap-2">
-                  <div className="flex gap-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-zinc-200/70">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex gap-1.5 shrink-0">
                     <span className="h-2.5 w-2.5 rounded-full bg-zinc-200" />
                     <span className="h-2.5 w-2.5 rounded-full bg-zinc-200" />
                     <span className="h-2.5 w-2.5 rounded-full bg-zinc-200" />
                   </div>
-                  <span className="ml-2 font-mono text-[11px] text-zinc-500">
+                  <span className="ml-1 sm:ml-2 font-mono text-[11px] text-zinc-500 truncate">
                     FounderFlow · Growth Roadmap
                   </span>
                 </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 shrink-0">
                   <Flag className="h-3 w-3" />
                   Phase 7 · Public Launch
                 </span>

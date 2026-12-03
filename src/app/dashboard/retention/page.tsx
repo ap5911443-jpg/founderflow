@@ -190,7 +190,7 @@ export default function RetentionPage() {
               setActionPlan('');
             }}
             onClick={(e) => e.stopPropagation()}
-            className="bg-white border border-zinc-200 shadow-2xl w-full max-w-md rounded-3xl p-6 space-y-3.5"
+            className="bg-white border border-zinc-200 shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl p-5 sm:p-6 space-y-3.5"
           >
             <h2 className="text-lg font-semibold text-zinc-900">Create Retention Action</h2>
             <input required placeholder="Workflow Title *" value={title} onChange={(e) => setTitle(e.target.value)} className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900" />

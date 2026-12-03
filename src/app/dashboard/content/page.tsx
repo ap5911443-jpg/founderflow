@@ -208,47 +208,49 @@ export default function ContentCalendarPage() {
         </div>
       ) : (
         <div className="ff-card rounded-2xl overflow-hidden">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-zinc-200/80 bg-zinc-50/70 text-[11px] uppercase text-zinc-500">
-                <th className="py-3 px-4">Title</th>
-                <th className="py-3 px-4">Platform</th>
-                <th className="py-3 px-4">Format</th>
-                <th className="py-3 px-4">Publish Date</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4"></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-200/60">
-              {items.map((c) => (
-                <tr key={c.id}>
-                  <td className="py-3 px-4 font-semibold text-zinc-900">{c.title}</td>
-                  <td className="py-3 px-4 uppercase font-mono text-[#ff5a00]">{c.platform}</td>
-                  <td className="py-3 px-4 text-zinc-600">{c.format}</td>
-                  <td className="py-3 px-4 font-mono text-zinc-500">{formatDateShort(c.publishDate)}</td>
-                  <td className="py-3 px-4 capitalize text-zinc-600">{c.status}</td>
-                  <td className="py-3 px-4">
-                    <button type="button" onClick={() => deleteItem(c.id)} className="text-zinc-400 hover:text-rose-600 cursor-pointer"><Trash2 className="h-4 w-4" /></button>
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-zinc-200/80 bg-zinc-50/70 text-[11px] uppercase text-zinc-500">
+                  <th className="py-3 px-4">Title</th>
+                  <th className="py-3 px-4">Platform</th>
+                  <th className="py-3 px-4">Format</th>
+                  <th className="py-3 px-4">Publish Date</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4"></th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-zinc-200/60">
+                {items.map((c) => (
+                  <tr key={c.id}>
+                    <td className="py-3 px-4 font-semibold text-zinc-900">{c.title}</td>
+                    <td className="py-3 px-4 uppercase font-mono text-[#ff5a00]">{c.platform}</td>
+                    <td className="py-3 px-4 text-zinc-600">{c.format}</td>
+                    <td className="py-3 px-4 font-mono text-zinc-500">{formatDateShort(c.publishDate)}</td>
+                    <td className="py-3 px-4 capitalize text-zinc-600">{c.status}</td>
+                    <td className="py-3 px-4">
+                      <button type="button" onClick={() => deleteItem(c.id)} className="text-zinc-400 hover:text-rose-600 cursor-pointer"><Trash2 className="h-4 w-4" /></button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 backdrop-blur-xs p-4" onClick={() => setShowModal(false)}>
-          <form onSubmit={handleCreate} onClick={(e) => e.stopPropagation()} className="bg-white border border-zinc-200 shadow-2xl w-full max-w-md rounded-3xl p-6 space-y-3.5">
+          <form onSubmit={handleCreate} onClick={(e) => e.stopPropagation()} className="bg-white border border-zinc-200 shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl p-5 sm:p-6 space-y-3.5">
             <h2 className="text-lg font-semibold text-zinc-900">Add Content Piece</h2>
             <input required placeholder="Content Title *" value={title} onChange={(e) => setTitle(e.target.value)} className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900" />
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <select value={platform} onChange={(e) => setPlatform(e.target.value as ContentPlatform)} className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900">
                 {PLATFORMS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
               </select>
               <input placeholder="Format (Thread, Carousel...)" value={format} onChange={(e) => setFormat(e.target.value)} className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900" />
             </div>
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <input type="date" value={publishDate} onChange={(e) => setPublishDate(e.target.value)} className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900" />
               <input placeholder="Campaign tag" value={campaign} onChange={(e) => setCampaign(e.target.value)} className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900" />
             </div>

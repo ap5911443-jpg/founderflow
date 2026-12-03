@@ -238,7 +238,7 @@ export function RoadmapAndChannels() {
   return (
     <>
       {/* SECTION G — CHRONOLOGICAL ROADMAP VISUALIZATION */}
-      <section className="relative mx-auto max-w-[1200px] px-6 py-24 md:py-32">
+      <section className="relative mx-auto max-w-[1200px] px-4 sm:px-6 py-16 sm:py-24 md:py-32">
         <ScrollReveal className="max-w-2xl">
           <span className="font-mono text-xs font-medium uppercase tracking-widest text-[#ff5a00]">
             14-Stage Growth Timeline
@@ -295,7 +295,7 @@ export function RoadmapAndChannels() {
           </div>
 
           {/* Active Stage Inspector (High-contrast Dark Card) */}
-          <div className="lg:col-span-5 ff-dark-panel rounded-3xl p-6 sm:p-7 text-white sticky top-20">
+          <div className="lg:col-span-5 ff-dark-panel rounded-3xl p-5 sm:p-7 text-white lg:sticky lg:top-20">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activePhase.phaseNumber}
@@ -353,7 +353,7 @@ export function RoadmapAndChannels() {
       {/* SECTION H — MARKETING CHANNEL SHOWCASE */}
       <section
         id="channels"
-        className="relative isolate overflow-hidden border-y border-zinc-200/70 bg-zinc-50/75 px-6 py-24 md:py-28"
+        className="relative isolate overflow-hidden border-y border-zinc-200/70 bg-zinc-50/75 px-4 sm:px-6 py-16 sm:py-24 md:py-28"
       >
         <div className="mx-auto max-w-[1200px]">
           <ScrollReveal className="max-w-2xl">
@@ -368,7 +368,7 @@ export function RoadmapAndChannels() {
             </p>
           </ScrollReveal>
 
-          <div className="mt-12 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+          <div className="mt-12 grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
             {CHANNEL_CARDS.map((ch, idx) => (
               <ScrollReveal key={ch.id} delay={Math.min(idx * 0.025, 0.3)}>
                 <button

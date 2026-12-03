@@ -125,7 +125,7 @@ export default function RoadmapPage() {
             14 chronological phases taking your SaaS from finished code to scalable revenue.
           </p>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <div className="inline-flex rounded-full border border-zinc-200 bg-white p-1">
             <button
               type="button"
@@ -362,7 +362,7 @@ export default function RoadmapPage() {
           <form
             onSubmit={handleCreateTask}
             onClick={(e) => e.stopPropagation()}
-            className="bg-white border border-zinc-200 shadow-2xl w-full max-w-md rounded-3xl p-6 space-y-4"
+            className="bg-white border border-zinc-200 shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl p-5 sm:p-6 space-y-4"
           >
             <h2 className="text-lg font-semibold text-zinc-900">Add Custom Roadmap Task</h2>
             <div>
@@ -376,7 +376,7 @@ export default function RoadmapPage() {
                 className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm text-zinc-900"
               />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-medium text-zinc-700 mb-1">Phase</label>
                 <select

@@ -115,7 +115,7 @@ export function TrustAndProblemSection() {
       </section>
 
       {/* SECTION D — THE PROBLEM */}
-      <section className="relative mx-auto max-w-[1200px] px-6 py-24 md:py-32">
+      <section className="relative mx-auto max-w-[1200px] px-4 sm:px-6 py-16 sm:py-24 md:py-32">
         <ScrollReveal className="max-w-2xl">
           <span className="font-mono text-xs font-medium uppercase tracking-widest text-[#ff5a00]">
             The Post-Build Gap

@@ -59,7 +59,7 @@ export function HowItWorksAndFeatures() {
       {/* SECTION E — HIGH-CONTRAST DARK BAND (HOW FOUNDERFLOW WORKS) */}
       <section
         id="how-it-works"
-        className="relative overflow-hidden bg-zinc-950 px-6 py-24 text-white md:py-32"
+        className="relative overflow-hidden bg-zinc-950 px-4 sm:px-6 py-16 sm:py-24 text-white md:py-32"
       >
         <div
           aria-hidden="true"
@@ -103,8 +103,8 @@ export function HowItWorksAndFeatures() {
       </section>
 
       {/* SECTION F — FEATURE SHOWCASE (6 DISTINCT EDITORIAL COMPOSITIONS) */}
-      <section id="features" className="relative z-10 border-b border-zinc-200/70 bg-zinc-50/70 px-6 py-24 md:py-32">
-        <div className="mx-auto max-w-[1200px] space-y-24">
+      <section id="features" className="relative z-10 border-b border-zinc-200/70 bg-zinc-50/70 px-4 sm:px-6 py-16 sm:py-24 md:py-32">
+        <div className="mx-auto max-w-[1200px] space-y-16 sm:space-y-24">
           <ScrollReveal className="max-w-2xl">
             <span className="font-mono text-xs font-medium uppercase tracking-widest text-[#ff5a00]">
               Inside The Platform
@@ -179,16 +179,16 @@ export function HowItWorksAndFeatures() {
                   {filteredDir.map((lp) => (
                     <div
                       key={lp.id}
-                      className="flex items-center justify-between rounded-xl border border-zinc-200/70 bg-white px-3.5 py-2.5"
+                      className="flex items-center justify-between gap-2 rounded-xl border border-zinc-200/70 bg-white px-3 sm:px-3.5 py-2.5"
                     >
-                      <div className="flex items-center gap-3">
-                        <PlatformBadgeIcon logoKey={lp.logoKey} className="h-5 w-5" />
-                        <div>
-                          <div className="text-xs font-semibold text-zinc-900">{lp.name}</div>
-                          <div className="text-[11px] text-zinc-500">{lp.category}</div>
+                      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                        <PlatformBadgeIcon logoKey={lp.logoKey} className="h-5 w-5 shrink-0" />
+                        <div className="min-w-0">
+                          <div className="text-xs font-semibold text-zinc-900 truncate">{lp.name}</div>
+                          <div className="text-[11px] text-zinc-500 truncate">{lp.category}</div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 shrink-0">
                         <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-[10px] capitalize text-zinc-700">
                           {lp.pricingType}
                         </span>
@@ -252,8 +252,8 @@ export function HowItWorksAndFeatures() {
           {/* FEATURE 04 — Customer Acquisition CRM */}
           <ScrollReveal>
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-              <div className="lg:col-span-7 order-2 lg:order-1 ff-card-elevated rounded-3xl p-5">
-                <div className="grid grid-cols-3 gap-3">
+              <div className="lg:col-span-7 order-2 lg:order-1 ff-card-elevated rounded-3xl p-4 sm:p-5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {[
                     { col: 'Contacted', badge: 'text-zinc-700', items: ['Acme Cloud', 'DevPulse'] },
                     { col: 'Demo Booked', badge: 'text-[#ff5a00]', items: ['ScaleStack', 'FlowDesk'] },
@@ -318,7 +318,7 @@ export function HowItWorksAndFeatures() {
                       <FlaskConical className="h-4 w-4 text-[#ff5a00]" />
                       <span className="text-xs font-semibold text-zinc-900">{exp.name}</span>
                     </div>
-                    <div className="flex items-center gap-3 text-[11px] font-mono">
+                    <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-[11px] font-mono">
                       <span className="text-zinc-500">Spend: {exp.budget}</span>
                       <span className="text-zinc-700">{exp.signups} signups</span>
                       <span className="text-emerald-700 font-semibold">{exp.customers} paid</span>

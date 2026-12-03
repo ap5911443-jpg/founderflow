@@ -111,7 +111,7 @@ export function DashboardPreviewAndPricing() {
   return (
     <>
       {/* SECTION I — DASHBOARD PREVIEW (EXPLICITLY LABELED SAMPLE DEMO DATA) */}
-      <section id="product-preview" className="relative mx-auto max-w-[1200px] px-6 py-24 md:py-28">
+      <section id="product-preview" className="relative mx-auto max-w-[1200px] px-4 sm:px-6 py-16 sm:py-24 md:py-28">
         <ScrollReveal className="max-w-2xl">
           <span className="inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 font-mono text-[11px] font-medium text-amber-800">
             Interactive Preview · Sample Demo Data
@@ -139,10 +139,10 @@ export function DashboardPreviewAndPricing() {
               </span>
             </div>
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mb-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-5">
               <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/70 p-4">
                 <div className="text-xs text-zinc-500">Tasks Completed</div>
-                <div className="mt-1.5 flex items-baseline gap-2">
+                <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
                   <span className="text-2xl font-bold text-zinc-900">
                     <AnimatedCounter value={26} />
                   </span>
@@ -151,7 +151,7 @@ export function DashboardPreviewAndPricing() {
               </div>
               <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/70 p-4">
                 <div className="text-xs text-zinc-500">Launch Progress</div>
-                <div className="mt-1.5 flex items-baseline gap-2">
+                <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
                   <span className="text-2xl font-bold text-[#ff5a00]">
                     <AnimatedCounter value={62} suffix="%" />
                   </span>
@@ -160,7 +160,7 @@ export function DashboardPreviewAndPricing() {
               </div>
               <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/70 p-4">
                 <div className="text-xs text-zinc-500">Marketing Experiments</div>
-                <div className="mt-1.5 flex items-baseline gap-2">
+                <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
                   <span className="text-2xl font-bold text-zinc-900">
                     <AnimatedCounter value={7} />
                   </span>
@@ -169,7 +169,7 @@ export function DashboardPreviewAndPricing() {
               </div>
               <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/70 p-4">
                 <div className="text-xs text-zinc-500">Customer Leads</div>
-                <div className="mt-1.5 flex items-baseline gap-2">
+                <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
                   <span className="text-2xl font-bold text-zinc-900">
                     <AnimatedCounter value={48} />
                   </span>
@@ -246,7 +246,7 @@ export function DashboardPreviewAndPricing() {
       </section>
 
       {/* SECTION J — PRICING */}
-      <section id="pricing" className="relative border-y border-zinc-200/70 bg-zinc-50/50 px-6 py-24 md:py-28">
+      <section id="pricing" className="relative border-y border-zinc-200/70 bg-zinc-50/50 px-4 sm:px-6 py-16 sm:py-24 md:py-28">
         <div className="mx-auto max-w-[1000px]">
           <ScrollReveal className="text-center max-w-2xl mx-auto">
             <span className="font-mono text-xs font-medium uppercase tracking-widest text-[#ff5a00]">
@@ -452,9 +452,9 @@ export function DashboardPreviewAndPricing() {
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 ff-footer-lens-glow" />
         <div aria-hidden="true" className="pointer-events-none absolute ff-footer-lens-fill" />
 
-        <div className="relative z-10 mx-auto max-w-[1200px] px-6 pt-16 pb-8">
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-8">
-            <div className="col-span-2 lg:col-span-2 space-y-3">
+        <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 pt-14 sm:pt-16 pb-8">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-8">
+            <div className="col-span-2 md:col-span-2 space-y-3">
               <FounderFlowLogo size="md" tone="light" />
               <p className="text-xs sm:text-sm text-zinc-500 max-w-xs leading-relaxed">
                 The SaaS founder growth command center: chronological roadmap, launch directory, marketing playbooks, CRM, and analytics.

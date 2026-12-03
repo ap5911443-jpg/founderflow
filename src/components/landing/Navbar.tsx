@@ -21,7 +21,7 @@ export function LandingNavbar() {
     <header className="sticky top-0 z-40 border-b border-zinc-200/60 bg-white/80 backdrop-blur-md">
       <nav
         aria-label="Primary navigation"
-        className="mx-auto flex h-14 max-w-[1200px] items-center justify-between px-6"
+        className="mx-auto flex h-14 max-w-[1200px] items-center justify-between px-4 sm:px-6"
       >
         <Link href="/" aria-label="FounderFlow Home" className="flex items-center">
           <FounderFlowLogo size="sm" tone="light" />
@@ -39,7 +39,7 @@ export function LandingNavbar() {
           ))}
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2.5 sm:gap-4">
           <Link
             href="/login"
             className="hidden sm:inline text-[14px] text-zinc-500 transition-colors hover:text-zinc-900"

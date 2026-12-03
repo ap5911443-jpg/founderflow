@@ -237,19 +237,20 @@ export function DashboardShell({
 
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-zinc-200/70 bg-white/85 backdrop-blur-md px-4 sm:px-6 py-3">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open menu"
-              className="lg:hidden rounded-full border border-zinc-200 p-2 text-zinc-600 hover:text-zinc-900"
+              className="lg:hidden shrink-0 rounded-full border border-zinc-200 p-2 text-zinc-600 hover:text-zinc-900"
             >
               <Menu className="h-4 w-4" />
             </button>
-            <div className="text-xs text-zinc-500">
+            <div className="text-xs text-zinc-500 truncate">
               {startup?.name ? (
                 <>
-                  Workspace: <span className="font-semibold text-zinc-900">{startup.name}</span> ·{' '}
+                  <span className="hidden sm:inline">Workspace: </span>
+                  <span className="font-semibold text-zinc-900">{startup.name}</span> ·{' '}
                   <span className="font-medium text-[#ff5a00]">{startup.stage}</span>
                 </>
               ) : (
@@ -258,18 +259,18 @@ export function DashboardShell({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {(!supabaseConfigured || !stripeConfigured) && (
               <span
-                title="Running with local SQLite persistence; connect Supabase & Stripe keys in .env.local for cloud deployment."
-                className="hidden sm:inline-flex items-center rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-[10px] font-mono text-zinc-500"
+                title="Running with local SQLite persistence; connect Supabase & payment keys in .env.local for cloud deployment."
+                className="hidden md:inline-flex items-center rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-[10px] font-mono text-zinc-500"
               >
-                {supabaseConfigured ? 'Cloud DB' : 'Local SQLite'} · {stripeConfigured ? 'Stripe' : 'Billing Sandbox'}
+                {supabaseConfigured ? 'Cloud DB' : 'Local SQLite'} · {stripeConfigured ? 'Live Billing' : 'Billing Ready'}
               </span>
             )}
             <Link
               href="/dashboard/billing"
-              className="rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-medium text-zinc-800 hover:bg-zinc-50"
+              className="whitespace-nowrap rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-medium text-zinc-800 hover:bg-zinc-50"
             >
               Plan: {effectivePlan === 'free' ? 'Free Preview' : effectivePlan.toUpperCase()}
             </Link>

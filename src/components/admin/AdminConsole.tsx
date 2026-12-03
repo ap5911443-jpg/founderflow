@@ -281,12 +281,12 @@ export function AdminConsole() {
 
           <div className="ff-card rounded-2xl divide-y divide-zinc-200/60">
             {data.platforms.map((p) => (
-              <div key={p.id} className="flex items-center justify-between px-4 py-3 text-xs">
-                <div>
+              <div key={p.id} className="flex items-center justify-between gap-3 px-4 py-3 text-xs">
+                <div className="min-w-0">
                   <span className="font-semibold text-zinc-900">{p.name}</span>
                   <span className="ml-2 text-zinc-500">({p.category})</span>
                 </div>
-                <button type="button" onClick={() => deletePlatform(p.id)} className="text-zinc-400 hover:text-rose-600 cursor-pointer">
+                <button type="button" onClick={() => deletePlatform(p.id)} className="shrink-0 text-zinc-400 hover:text-rose-600 cursor-pointer">
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
@@ -308,12 +308,12 @@ export function AdminConsole() {
 
           <div className="ff-card rounded-2xl divide-y divide-zinc-200/60">
             {data.guides.map((g) => (
-              <div key={g.id} className="flex items-center justify-between px-4 py-3 text-xs">
-                <div>
+              <div key={g.id} className="flex items-center justify-between gap-3 px-4 py-3 text-xs">
+                <div className="min-w-0">
                   <span className="font-semibold text-zinc-900">{g.channelName}</span>
                   <span className="ml-2 text-zinc-500">{g.category}</span>
                 </div>
-                <span className="uppercase font-mono text-[#ff5a00]">{g.tierRequired}</span>
+                <span className="shrink-0 uppercase font-mono text-[#ff5a00]">{g.tierRequired}</span>
               </div>
             ))}
           </div>
@@ -337,12 +337,12 @@ export function AdminConsole() {
 
           <div className="ff-card rounded-2xl divide-y divide-zinc-200/60">
             {data.resources.map((r) => (
-              <div key={r.id} className="flex items-center justify-between px-4 py-3 text-xs">
-                <div>
+              <div key={r.id} className="flex items-center justify-between gap-3 px-4 py-3 text-xs">
+                <div className="min-w-0">
                   <span className="font-semibold text-zinc-900">{r.title}</span>
                   <span className="ml-2 text-zinc-500">({r.tierRequired})</span>
                 </div>
-                <button type="button" onClick={() => deleteResource(r.id)} className="text-zinc-400 hover:text-rose-600 cursor-pointer">
+                <button type="button" onClick={() => deleteResource(r.id)} className="shrink-0 text-zinc-400 hover:text-rose-600 cursor-pointer">
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
