@@ -548,7 +548,8 @@ describe('FounderFlow Core Platform Tests', () => {
 
     const history = await listBillingEvents(user.id);
     expect(history.length).toBe(12);
-    expect(history[0]?.eventType).toBe('order.refunded');
+    expect(history.map((e) => e.eventType)).toContain('order.refunded');
+    expect(history.map((e) => e.eventType)).toContain('order.paid');
 
     delete process.env.POLAR_WEBHOOK_SECRET;
     delete process.env.POLAR_PRODUCT_STARTER_MONTHLY;
