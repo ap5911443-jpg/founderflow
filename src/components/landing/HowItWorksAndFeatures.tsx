@@ -56,24 +56,25 @@ export function HowItWorksAndFeatures() {
 
   return (
     <>
-      {/* SECTION E — HIGH-CONTRAST DARK BAND (HOW FOUNDERFLOW WORKS) */}
+      {/* SECTION E — HOW FOUNDERFLOW WORKS (STALKR LIGHT EDITORIAL BAND) */}
       <section
         id="how-it-works"
-        className="relative overflow-hidden bg-zinc-950 px-4 sm:px-6 py-16 sm:py-24 text-white md:py-32"
+        className="relative overflow-hidden border-t border-zinc-200/70 bg-[#fbfbfa] px-4 sm:px-6 py-16 sm:py-24 text-zinc-900 md:py-32"
       >
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 ff-grain opacity-65" />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 h-[380px] w-[760px] rounded-full bg-[#ff5a00]/10 blur-[120px]"
+          className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 h-[380px] w-[760px] rounded-full bg-[#ff5a00]/8 blur-[120px]"
         />
         <div className="relative mx-auto max-w-[1200px]">
           <ScrollReveal className="max-w-2xl">
             <span className="font-mono text-xs font-medium uppercase tracking-widest text-[#ff5a00]">
               How FounderFlow Works
             </span>
-            <h2 className="mt-3 text-[32px] sm:text-[44px] font-semibold tracking-[-0.03em] leading-[1.08] text-white">
+            <h2 className="mt-3 text-[32px] sm:text-[44px] font-semibold tracking-[-0.03em] leading-[1.08] text-zinc-900">
               From finished code to repeatable revenue.
             </h2>
-            <p className="mt-4 text-[16px] text-zinc-400 leading-relaxed">
+            <p className="mt-4 text-[16px] text-zinc-500 leading-relaxed">
               Four structured stages turn overwhelming post-launch ambiguity into daily execution.
             </p>
           </ScrollReveal>
@@ -81,19 +82,21 @@ export function HowItWorksAndFeatures() {
           <div className="relative mt-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
             <div
               aria-hidden="true"
-              className="hidden lg:block absolute top-11 left-[12%] right-[12%] h-px bg-gradient-to-r from-zinc-700 via-[#ff5a00]/70 to-zinc-700"
+              className="hidden lg:block absolute top-11 left-[12%] right-[12%] h-px bg-gradient-to-r from-zinc-200 via-[#ff5a00]/55 to-zinc-200"
             />
             {STEPS.map((st, i) => {
               const Icon = st.icon;
               return (
                 <ScrollReveal key={st.num} delay={i * 0.08} className="relative z-10">
-                  <div className="rounded-2xl border border-white/10 bg-zinc-900/75 p-6 h-full hover:border-[#ff5a00]/50 transition-colors group">
-                    <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-zinc-800 border border-white/10 text-[#ff5a00] mb-5 group-hover:bg-[#ff5a00] group-hover:text-white transition-colors">
+                  <div className="ff-card rounded-2xl p-6 h-full hover:border-zinc-300 hover:-translate-y-0.5 transition-all group">
+                    <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-zinc-900 text-white mb-5 group-hover:bg-[#ff5a00] transition-colors">
                       <Icon className="h-5 w-5" />
                     </div>
                     <div className="font-mono text-[11px] font-semibold text-[#ff5a00]">{st.num}</div>
-                    <h3 className="mt-1.5 text-[18px] font-semibold text-white">{st.title}</h3>
-                    <p className="mt-2 text-[14px] text-zinc-400 leading-relaxed">{st.description}</p>
+                    <h3 className="mt-1.5 text-[18px] font-semibold text-zinc-900 tracking-[-0.015em]">
+                      {st.title}
+                    </h3>
+                    <p className="mt-2 text-[14px] text-zinc-500 leading-relaxed">{st.description}</p>
                   </div>
                 </ScrollReveal>
               );

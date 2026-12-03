@@ -47,7 +47,7 @@ Inspired by the editorial minimalism, crisp tactile surfaces, motion discipline,
   1. White Hero Split
   2. `zinc-50/70` Hairline-bordered Platform Marquee Strip
   3. White 4-Card Problem Grid
-  4. Full-bleed **Dark `zinc-950`** Workflow & Feature Showcase Band
+  4. `#fbfbfa` Warm Paper 4-Step Workflow Band (`How FounderFlow Works`) with hairline borders & `#ff5a00` connectors
   5. `zinc-50/70` 6-Engine Alternating Showcase
   6. White Interactive 14-Stage Chronological Roadmap Explorer
   7. `zinc-50/75` 15-Channel Marketing Directory Showcase (clickable breakdown drawer)
