@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { localCreateEmailOtp } from '@/lib/auth/session';
-import { isSupabaseConfigured } from '@/lib/config';
+import { getAppUrl, isSupabaseConfigured } from '@/lib/config';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 const sendOtpSchema = z.object({
@@ -29,10 +29,14 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: 'Supabase unavailable.' }, { status: 500 });
       }
 
+      const requestOrigin =
+        req.headers.get('origin') || new URL(req.url).origin || getAppUrl();
+
       const { error } = await supabase.auth.signInWithOtp({
         email,
         options: {
           shouldCreateUser: true,
+          emailRedirectTo: `${requestOrigin}/api/auth/callback`,
           ...(fullName ? { data: { full_name: fullName } } : {}),
         },
       });
