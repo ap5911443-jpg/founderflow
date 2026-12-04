@@ -3,18 +3,44 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
+  BarChart3,
   BookOpen,
   Check,
   CheckCircle2,
   Circle,
+  Copy,
   ExternalLink,
+  FlaskConical,
   Globe,
   MousePointer2,
   Search,
   Sparkles,
+  UserCheck,
 } from 'lucide-react';
 import { PlatformBadgeIcon } from '@/components/ui/PlatformIcons';
 import { LAUNCH_PLATFORMS } from '@/lib/seed-data';
+
+function WindowChrome({
+  title,
+  rightSlot,
+}: {
+  title: string;
+  rightSlot?: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-center justify-between border-b border-zinc-200/70 bg-zinc-50/80 px-4 py-2.5">
+      <div className="flex items-center gap-2">
+        <div className="flex gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-zinc-300" />
+          <span className="h-2.5 w-2.5 rounded-full bg-zinc-300" />
+          <span className="h-2.5 w-2.5 rounded-full bg-zinc-300" />
+        </div>
+        <span className="ml-1 font-mono text-[11px] text-zinc-500">{title}</span>
+      </div>
+      {rightSlot}
+    </div>
+  );
+}
 
 const ROADMAP_SCENES = [
   {
@@ -355,6 +381,377 @@ export function DirectoryDemoReel() {
             15+ Launch Platforms &amp; Playbooks
           </span>
           <span className="font-mono">3 Free Preview</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const PLAYBOOK_SCENES = [
+  {
+    tag: 'Outbound',
+    title: 'Cold Email Playbook',
+    cost: '$0–$50',
+    metric: 'Reply rate & Demos',
+    templateTitle: 'Short B2B Cold Email',
+    snippet: 'Hi {{firstName}}, noticed {{company}} handles multi-client scheduling. Quick look at how we cut that in half?',
+  },
+  {
+    tag: 'Community',
+    title: 'Reddit Organic Loop',
+    cost: '$0 Organic',
+    metric: 'UTM Signups',
+    templateTitle: 'Transparent Founder Reply',
+    snippet: 'Here is how to fix this in 3 manual steps. Full disclosure: I built TaskPilot to automate steps 2–3 if helpful.',
+  },
+  {
+    tag: 'Inbound',
+    title: 'Bottom-Funnel SEO',
+    cost: '$0 Organic',
+    metric: 'Search Trials',
+    templateTitle: 'Comparison Page Outline',
+    snippet: '1. Quick verdict table -> 2. Where Competitor wins -> 3. Where Your SaaS wins -> 4. Migration CTA',
+  },
+  {
+    tag: 'Launch',
+    title: 'Product Hunt Launch',
+    cost: '$0 Organic',
+    metric: 'Day-1 Activation',
+    templateTitle: 'Maker Comment Formula',
+    snippet: 'Hey Product Hunt! Built this because post-launch growth has too many moving pieces. Would love feedback on onboarding.',
+  },
+];
+
+export function PlaybookDemoReel() {
+  const shouldReduceMotion = useReducedMotion();
+  const [idx, setIdx] = useState(0);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (shouldReduceMotion) return;
+    const t = setInterval(() => setIdx((p) => (p + 1) % PLAYBOOK_SCENES.length), 3200);
+    return () => clearInterval(t);
+  }, [shouldReduceMotion]);
+
+  useEffect(() => {
+    if (shouldReduceMotion) return;
+    setCopied(false);
+    const t = setTimeout(() => setCopied(true), 1500);
+    return () => clearTimeout(t);
+  }, [idx, shouldReduceMotion]);
+
+  const active = PLAYBOOK_SCENES[idx];
+
+  return (
+    <div className="ff-card-elevated rounded-3xl overflow-hidden border border-zinc-200/90 bg-white">
+      <WindowChrome
+        title="playbook.founderflow"
+        rightSlot={
+          <span className="font-mono text-[10px] text-zinc-500">17 Channels · 7-Day Plans</span>
+        }
+      />
+      <div className="p-5 sm:p-6 space-y-4">
+        <div className="grid grid-cols-2 gap-2.5">
+          {PLAYBOOK_SCENES.map((card, i) => {
+            const isActive = i === idx;
+            return (
+              <button
+                key={card.title}
+                type="button"
+                onClick={() => setIdx(i)}
+                className={`text-left rounded-xl border p-3 transition-all cursor-pointer ${
+                  isActive
+                    ? 'border-zinc-950 bg-zinc-50 shadow-2xs'
+                    : 'border-zinc-200/80 bg-white hover:border-zinc-300'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[10px] font-semibold uppercase text-[#ff5a00]">
+                    {card.tag}
+                  </span>
+                  {isActive && (
+                    <span className="h-1.5 w-1.5 rounded-full bg-zinc-950 animate-pulse" />
+                  )}
+                </div>
+                <div className="mt-1 text-xs font-semibold text-zinc-900 truncate">{card.title}</div>
+                <div className="mt-2 flex items-center justify-between text-[10px] text-zinc-500 border-t border-zinc-200/60 pt-1.5">
+                  <span>{card.cost}</span>
+                  <span className="font-medium text-zinc-700 truncate">{card.metric}</span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={active.title}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
+            transition={{ duration: 0.25 }}
+            className="rounded-xl border border-zinc-200 bg-zinc-50/80 p-3.5 space-y-2"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold text-zinc-900">{active.templateTitle}</span>
+              <span
+                className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-medium transition-colors ${
+                  copied
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                    : 'border-zinc-200 bg-white text-zinc-600'
+                }`}
+              >
+                {copied ? <Check className="h-2.5 w-2.5" /> : <Copy className="h-2.5 w-2.5" />}
+                {copied ? 'Copied' : 'Copy'}
+              </span>
+            </div>
+            <p className="font-mono text-[11px] text-zinc-600 leading-relaxed">{active.snippet}</p>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
+const CRM_FRAMES = [
+  {
+    stageLabel: 'Prospect Reply Logged',
+    mrr: '$448',
+    contacted: ['Acme Cloud', 'DevPulse', 'MetricFlow'],
+    demo: ['ScaleStack', 'FlowDesk'],
+    converted: ['RelayAI ($149)'],
+    highlight: 'MetricFlow',
+  },
+  {
+    stageLabel: 'Demo Booked via X DM',
+    mrr: '$448',
+    contacted: ['Acme Cloud', 'DevPulse'],
+    demo: ['ScaleStack', 'FlowDesk', 'MetricFlow'],
+    converted: ['RelayAI ($149)'],
+    highlight: 'MetricFlow',
+  },
+  {
+    stageLabel: 'Closed Paid Plan (+$299)',
+    mrr: '$747',
+    contacted: ['Acme Cloud', 'DevPulse'],
+    demo: ['ScaleStack', 'FlowDesk'],
+    converted: ['RelayAI ($149)', 'MetricFlow ($299)'],
+    highlight: 'MetricFlow ($299)',
+  },
+];
+
+export function CrmDemoReel() {
+  const shouldReduceMotion = useReducedMotion();
+  const [frameIdx, setFrameIdx] = useState(0);
+
+  useEffect(() => {
+    if (shouldReduceMotion) return;
+    const t = setInterval(() => setFrameIdx((p) => (p + 1) % CRM_FRAMES.length), 2600);
+    return () => clearInterval(t);
+  }, [shouldReduceMotion]);
+
+  const frame = CRM_FRAMES[frameIdx];
+
+  return (
+    <div className="ff-card-elevated rounded-3xl overflow-hidden border border-zinc-200/90 bg-white">
+      <WindowChrome
+        title="crm.founderflow"
+        rightSlot={
+          <div className="flex items-center gap-2 text-[10px]">
+            <span className="text-zinc-500 hidden sm:inline">{frame.stageLabel}</span>
+            <span className="rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 font-mono font-semibold text-emerald-700">
+              MRR {frame.mrr}
+            </span>
+          </div>
+        }
+      />
+
+      <div className="p-4 sm:p-5">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {[
+            { col: 'Contacted', badge: 'text-zinc-700', items: frame.contacted },
+            { col: 'Demo Booked', badge: 'text-[#ff5a00]', items: frame.demo },
+            { col: 'Converted', badge: 'text-emerald-700', items: frame.converted },
+          ].map((lane) => (
+            <div key={lane.col} className="rounded-xl bg-zinc-50 border border-zinc-200/70 p-3 min-h-[156px]">
+              <div className={`text-[11px] font-semibold mb-2.5 flex items-center justify-between ${lane.badge}`}>
+                <span>{lane.col}</span>
+                <span className="font-mono text-[10px] text-zinc-400">{lane.items.length}</span>
+              </div>
+              <div className="space-y-2">
+                <AnimatePresence mode="popLayout">
+                  {lane.items.map((item) => {
+                    const isMoving = item === frame.highlight;
+                    return (
+                      <motion.div
+                        key={item}
+                        layout
+                        initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.96 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={shouldReduceMotion ? undefined : { opacity: 0, scale: 0.96 }}
+                        transition={{ duration: 0.3 }}
+                        className={`rounded-lg border p-2.5 text-[11px] flex items-center gap-2 shadow-2xs ${
+                          isMoving
+                            ? 'border-zinc-950 bg-white text-zinc-950 ring-1 ring-zinc-950/10'
+                            : 'border-zinc-200 bg-white text-zinc-800'
+                        }`}
+                      >
+                        <UserCheck
+                          className={`h-3.5 w-3.5 shrink-0 ${
+                            lane.col === 'Converted' ? 'text-emerald-600' : 'text-[#ff5a00]'
+                          }`}
+                        />
+                        <span className="truncate font-medium">{item}</span>
+                      </motion.div>
+                    );
+                  })}
+                </AnimatePresence>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const EXPERIMENT_FRAMES = [
+  [
+    { name: 'Cold Email — DevTools CTOs', budget: '$80', signups: 24, customers: 4, cac: '$20.00', active: true },
+    { name: 'Indie Newsletter Sponsorship', budget: '$250', signups: 68, customers: 9, cac: '$27.78', active: false },
+    { name: 'Comparison SEO Pages', budget: '$0', signups: 41, customers: 8, cac: '$0.00', active: false },
+  ],
+  [
+    { name: 'Cold Email — DevTools CTOs', budget: '$80', signups: 34, customers: 7, cac: '$11.43', active: true },
+    { name: 'Indie Newsletter Sponsorship', budget: '$250', signups: 72, customers: 10, cac: '$25.00', active: false },
+    { name: 'Comparison SEO Pages', budget: '$0', signups: 52, customers: 11, cac: '$0.00', active: false },
+  ],
+];
+
+export function ExperimentsDemoReel() {
+  const shouldReduceMotion = useReducedMotion();
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    if (shouldReduceMotion) return;
+    const t = setInterval(() => setTick((p) => (p + 1) % EXPERIMENT_FRAMES.length), 2800);
+    return () => clearInterval(t);
+  }, [shouldReduceMotion]);
+
+  const rows = EXPERIMENT_FRAMES[tick];
+
+  return (
+    <div className="ff-card-elevated rounded-3xl overflow-hidden border border-zinc-200/90 bg-white">
+      <WindowChrome
+        title="experiments.founderflow"
+        rightSlot={
+          <span className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-700">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            Live CAC Sync
+          </span>
+        }
+      />
+      <div className="p-5 space-y-3">
+        {rows.map((exp) => (
+          <motion.div
+            key={exp.name}
+            layout
+            className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 transition-colors ${
+              exp.active
+                ? 'border-zinc-900 bg-zinc-50'
+                : 'border-zinc-200/80 bg-white'
+            }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <FlaskConical className="h-4 w-4 text-[#ff5a00]" />
+              <span className="text-xs font-semibold text-zinc-900">{exp.name}</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-[11px] font-mono">
+              <span className="text-zinc-500">Spend: {exp.budget}</span>
+              <span className="text-zinc-700">{exp.signups} signups</span>
+              <span className="text-emerald-700 font-semibold">{exp.customers} paid</span>
+              <span className="rounded-md bg-zinc-950 px-2.5 py-0.5 text-white">CAC {exp.cac}</span>
+            </div>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const ANALYTICS_FRAMES = [
+  {
+    source: 'Stripe Live Sync',
+    mrr: '$3,420',
+    arr: '$41.0k',
+    ratio: '4.8x',
+    retention: '93.1%',
+    bars: [22, 30, 38, 46, 55, 68, 76, 84],
+  },
+  {
+    source: 'Stripe + Polar Live Sync',
+    mrr: '$4,280',
+    arr: '$51.3k',
+    ratio: '5.4x',
+    retention: '94.8%',
+    bars: [24, 34, 43, 52, 62, 74, 86, 96],
+  },
+];
+
+export function AnalyticsDemoReel() {
+  const shouldReduceMotion = useReducedMotion();
+  const [frameIdx, setFrameIdx] = useState(0);
+
+  useEffect(() => {
+    if (shouldReduceMotion) return;
+    const t = setInterval(() => setFrameIdx((p) => (p + 1) % ANALYTICS_FRAMES.length), 3000);
+    return () => clearInterval(t);
+  }, [shouldReduceMotion]);
+
+  const frame = ANALYTICS_FRAMES[frameIdx];
+
+  return (
+    <div className="ff-card-elevated rounded-3xl overflow-hidden border border-zinc-200/90 bg-white">
+      <WindowChrome
+        title="analytics.founderflow"
+        rightSlot={
+          <span className="inline-flex items-center gap-1 rounded-md bg-zinc-100 px-2 py-0.5 text-[10px] font-medium text-zinc-700">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            {frame.source}
+          </span>
+        }
+      />
+
+      <div className="p-5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+          {[
+            { k: 'MRR', v: frame.mrr, c: 'text-zinc-900' },
+            { k: 'ARR', v: frame.arr, c: 'text-zinc-900' },
+            { k: 'LTV : CAC', v: frame.ratio, c: 'text-[#ff5a00]' },
+            { k: 'Retention', v: frame.retention, c: 'text-emerald-600' },
+          ].map((m) => (
+            <div key={m.k} className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-3">
+              <div className="text-[10px] font-mono text-zinc-500">{m.k}</div>
+              <div className={`mt-1 text-base font-bold ${m.c}`}>{m.v}</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2 text-[11px] text-zinc-500 mb-2">
+          <BarChart3 className="h-3.5 w-3.5 text-[#ff5a00]" />
+          <span>Synced MRR &amp; retention progression</span>
+        </div>
+
+        <div className="grid grid-cols-8 gap-2 h-24 items-end">
+          {frame.bars.map((h, i) => (
+            <motion.div
+              key={i}
+              initial={false}
+              animate={{ height: `${h}%` }}
+              transition={{ duration: 0.6, delay: i * 0.04 }}
+              className={`rounded-t-lg ${i >= 6 ? 'bg-[#ff5a00]' : 'bg-zinc-900'}`}
+            />
+          ))}
         </div>
       </div>
     </div>
