@@ -3,12 +3,14 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Circle, Loader2, Search } from 'lucide-react';
 import { TaskDetailModal } from '@/components/dashboard/TaskDetailModal';
+import { UpgradePromptCard } from '@/components/dashboard/UpgradePromptCard';
 import { formatDateShort } from '@/lib/utils';
-import type { RoadmapPhase, UserTask } from '@/types/domain';
+import type { RoadmapPhase, SubscriptionPlan, UserTask } from '@/types/domain';
 
 export default function MasterChecklistPage() {
   const [phases, setPhases] = useState<RoadmapPhase[]>([]);
   const [tasks, setTasks] = useState<UserTask[]>([]);
+  const [effectivePlan, setEffectivePlan] = useState<SubscriptionPlan>('free');
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [phaseFilter, setPhaseFilter] = useState<number | 'all'>('all');
@@ -23,6 +25,7 @@ export default function MasterChecklistPage() {
       .then((data) => {
         setPhases(data.phases || []);
         setTasks(data.tasks || []);
+        setEffectivePlan(data.effectivePlan || 'free');
       })
       .finally(() => setLoading(false));
   }, []);
@@ -62,6 +65,16 @@ export default function MasterChecklistPage() {
       <div className="flex items-center justify-center py-20 text-zinc-500">
         <Loader2 className="h-5 w-5 animate-spin mr-2 text-[#ff5a00]" /> Loading master checklist...
       </div>
+    );
+  }
+
+  if (effectivePlan === 'free') {
+    return (
+      <UpgradePromptCard
+        featureTitle="Master Checklist"
+        requiredPlan="starter"
+        description="Subscribe to Starter ($5.99/mo) or Pro ($14.99/mo) to view, filter, and complete your startup launch checklist tasks."
+      />
     );
   }
 

@@ -42,7 +42,11 @@ export async function GET() {
       getSubscriptionAndPlan(ctx.userId),
     ]);
 
-    return NextResponse.json({ phases, tasks, effectivePlan });
+    return NextResponse.json({
+      phases,
+      tasks: effectivePlan === 'free' ? [] : tasks,
+      effectivePlan,
+    });
   } catch (err) {
     if (err instanceof AuthError) {
       return NextResponse.json({ error: err.message }, { status: err.status });
@@ -63,13 +67,11 @@ export async function POST(req: Request) {
       );
     }
 
-    if (parsed.data.phaseNumber > 1) {
-      await requireFeatureEntitlement(
-        ctx.userId,
-        'roadmap_core',
-        'Creating tasks in Phases 2-14 requires a Starter or Pro subscription.'
-      );
-    }
+    await requireFeatureEntitlement(
+      ctx.userId,
+      'roadmap_core',
+      'Creating roadmap tasks requires a Starter or Pro subscription.'
+    );
 
     const startup = await getStartupByUserId(ctx.userId);
     const task = await createUserTask(ctx.userId, {

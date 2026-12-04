@@ -115,7 +115,7 @@ export function DashboardShell({
               </div>
             </div>
             <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${planBadgeColor}`}>
-              {effectivePlan === 'free' ? 'Preview' : effectivePlan}
+              {effectivePlan === 'free' ? 'Inactive' : effectivePlan}
             </span>
           </div>
         </div>
@@ -272,7 +272,7 @@ export function DashboardShell({
               href="/dashboard/billing"
               className="whitespace-nowrap rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-medium text-zinc-800 hover:bg-zinc-50"
             >
-              Plan: {effectivePlan === 'free' ? 'Free Preview' : effectivePlan.toUpperCase()}
+              {effectivePlan === 'free' ? 'Select Plan' : `Plan: ${effectivePlan.toUpperCase()}`}
             </Link>
           </div>
         </header>

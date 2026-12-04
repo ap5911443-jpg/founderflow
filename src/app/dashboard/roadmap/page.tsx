@@ -9,11 +9,11 @@ import {
   Kanban,
   List,
   Loader2,
-  Lock,
   Plus,
   Search,
 } from 'lucide-react';
 import { TaskDetailModal } from '@/components/dashboard/TaskDetailModal';
+import { UpgradePromptCard } from '@/components/dashboard/UpgradePromptCard';
 import type { RoadmapPhase, SubscriptionPlan, TaskPriority, TaskStatus, UserTask } from '@/types/domain';
 
 export default function RoadmapPage() {
@@ -116,6 +116,16 @@ export default function RoadmapPage() {
     );
   }
 
+  if (effectivePlan === 'free') {
+    return (
+      <UpgradePromptCard
+        featureTitle="Startup Roadmap (14 Phases)"
+        requiredPlan="starter"
+        description="Subscribe to Starter ($5.99/mo) or Pro ($14.99/mo) to unlock all 14 chronological roadmap phases and guided execution tasks."
+      />
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -196,7 +206,6 @@ export default function RoadmapPage() {
               const pTasks = filteredTasks.filter((t) => t.phaseNumber === phase.phaseNumber);
               if (search && pTasks.length === 0) return null;
               const doneCount = pTasks.filter((t) => t.status === 'completed').length;
-              const isLocked = effectivePlan === 'free' && phase.phaseNumber > 1;
 
               return (
                 <section key={phase.phaseNumber} className="ff-card rounded-2xl p-5">
@@ -208,7 +217,6 @@ export default function RoadmapPage() {
                       <div>
                         <h2 className="text-base font-semibold text-zinc-900 flex items-center gap-2">
                           {phase.title}
-                          {isLocked && <Lock className="h-3.5 w-3.5 text-[#ff5a00]" />}
                         </h2>
                         <p className="text-xs text-zinc-500">{phase.summary}</p>
                       </div>
@@ -218,21 +226,8 @@ export default function RoadmapPage() {
                     </div>
                   </div>
 
-                  {isLocked ? (
-                    <div className="mt-4 rounded-xl border border-orange-200 bg-orange-50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div className="text-xs text-zinc-700">
-                        Phase {phase.phaseNumber} ({pTasks.length} guided tasks) is included in Starter ($5.99/mo) &amp; Pro ($14.99/mo).
-                      </div>
-                      <Link
-                        href="/dashboard/billing"
-                        className="rounded-full bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-zinc-800 shrink-0"
-                      >
-                        Unlock All 14 Phases
-                      </Link>
-                    </div>
-                  ) : (
-                    <div className="mt-4 space-y-2.5">
-                      {pTasks.map((task) => {
+                  <div className="mt-4 space-y-2.5">
+                    {pTasks.map((task) => {
                         const completed = task.status === 'completed';
                         return (
                           <div
@@ -295,7 +290,6 @@ export default function RoadmapPage() {
                         );
                       })}
                     </div>
-                  )}
                 </section>
               );
             })}

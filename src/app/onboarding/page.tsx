@@ -388,11 +388,11 @@ export default function OnboardingPage() {
 
                 <button
                   type="button"
-                  onClick={() => router.push('/dashboard')}
+                  onClick={() => router.push('/dashboard/billing')}
                   className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-zinc-900 px-5 py-3 text-sm font-medium text-white hover:bg-zinc-800 transition-colors cursor-pointer"
                 >
                   <Sparkles className="h-4 w-4 text-[#ff5a00]" />
-                  Enter FounderFlow Command Center
+                  Choose a Plan to Unlock Command Center
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </motion.div>

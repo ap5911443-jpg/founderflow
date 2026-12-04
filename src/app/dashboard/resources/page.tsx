@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, FolderKanban, Loader2, Lock } from 'lucide-react';
+import { UpgradePromptCard } from '@/components/dashboard/UpgradePromptCard';
 import type { ResourceItem, SubscriptionPlan } from '@/types/domain';
 
 type ResourceWithLock = ResourceItem & { locked?: boolean };
@@ -27,6 +28,16 @@ export default function ResourcesPage() {
       <div className="flex items-center justify-center py-20 text-zinc-500">
         <Loader2 className="h-5 w-5 animate-spin mr-2 text-[#ff5a00]" /> Loading resources...
       </div>
+    );
+  }
+
+  if (effectivePlan === 'free') {
+    return (
+      <UpgradePromptCard
+        featureTitle="Tools & Resources"
+        requiredPlan="starter"
+        description="Subscribe to Starter ($5.99/mo) or Pro ($14.99/mo) to unlock curated SaaS frameworks, runbooks, swipe files, and calculators."
+      />
     );
   }
 

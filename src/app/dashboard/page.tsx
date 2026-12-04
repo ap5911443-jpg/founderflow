@@ -15,6 +15,7 @@ import {
   Target,
   Users,
 } from 'lucide-react';
+import { UpgradePromptCard } from '@/components/dashboard/UpgradePromptCard';
 import {
   Bar,
   BarChart,
@@ -108,6 +109,16 @@ export default function DashboardOverviewPage() {
 
   const { profile, startup, effectivePlan, stats, dueToday, overdue, upcoming, phaseProgress } = data;
 
+  if (effectivePlan === 'free') {
+    return (
+      <UpgradePromptCard
+        featureTitle="FounderFlow Command Center"
+        requiredPlan="starter"
+        description="Subscribe to Starter ($5.99/mo) or Pro ($14.99/mo) to unlock your personalized 14-phase startup roadmap, launch directory, playbooks, CRM, and analytics."
+      />
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* Dark Contrast Header Banner (matching design.md high-contrast band) */}
@@ -157,22 +168,6 @@ export default function DashboardOverviewPage() {
           </Link>
         </div>
       </div>
-
-      {effectivePlan === 'free' && (
-        <div className="rounded-2xl border border-orange-200 bg-orange-50 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="text-xs sm:text-sm text-zinc-800">
-            <strong className="text-zinc-900">Preview Mode Active:</strong> Phase 1 tasks are unlocked. Activate{' '}
-            <span className="font-semibold text-[#ff5a00]">Starter ($5.99/mo)</span> or{' '}
-            <span className="font-semibold text-zinc-900">Pro ($14.99/mo)</span> to unlock all 14 phases, directory tracking, CRM, experiments, and analytics.
-          </div>
-          <Link
-            href="/dashboard/billing"
-            className="inline-flex items-center gap-1.5 rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800 shrink-0"
-          >
-            <Sparkles className="h-3.5 w-3.5 text-[#ff5a00]" /> View Plans
-          </Link>
-        </div>
-      )}
 
       {/* KPI Summary Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

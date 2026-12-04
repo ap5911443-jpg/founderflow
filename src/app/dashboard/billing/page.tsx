@@ -199,7 +199,7 @@ export default function BillingPage() {
           <div>
             <div className="text-xs text-zinc-500">Current Subscription</div>
             <div className="text-lg font-semibold text-zinc-900">
-              {effectivePlan === 'free' ? 'Free Preview (Inactive)' : `${effectivePlan.toUpperCase()} (${subscription?.billingInterval === 'year' ? 'Annual' : 'Monthly'})`}
+              {effectivePlan === 'free' ? 'No Active Subscription' : `${effectivePlan.toUpperCase()} (${subscription?.billingInterval === 'year' ? 'Annual' : 'Monthly'})`}
             </div>
             {subscription?.currentPeriodEnd && (
               <div className="text-[11px] text-zinc-500">

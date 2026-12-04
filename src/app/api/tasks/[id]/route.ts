@@ -40,13 +40,11 @@ export async function PATCH(
       return NextResponse.json({ error: 'Task not found.' }, { status: 404 });
     }
 
-    if (existing.phaseNumber > 1) {
-      await requireFeatureEntitlement(
-        ctx.userId,
-        'checklist_core',
-        'Updating tasks in Phases 2-14 requires a Starter or Pro subscription.'
-      );
-    }
+    await requireFeatureEntitlement(
+      ctx.userId,
+      'checklist_core',
+      'Updating roadmap tasks requires a Starter or Pro subscription.'
+    );
 
     const updated = await updateUserTask(ctx.userId, id, parsed.data);
     return NextResponse.json({ task: updated });
@@ -67,6 +65,11 @@ export async function DELETE(
 ) {
   try {
     const ctx = await requireAuthContext();
+    await requireFeatureEntitlement(
+      ctx.userId,
+      'checklist_core',
+      'Deleting roadmap tasks requires a Starter or Pro subscription.'
+    );
     const { id } = await context.params;
     const deleted = await deleteUserTask(ctx.userId, id);
     if (!deleted) {
@@ -76,6 +79,9 @@ export async function DELETE(
   } catch (err) {
     if (err instanceof AuthError) {
       return NextResponse.json({ error: err.message }, { status: err.status });
+    }
+    if (err instanceof EntitlementError) {
+      return entitlementErrorResponse(err);
     }
     return NextResponse.json({ error: 'Failed to delete task.' }, { status: 500 });
   }
