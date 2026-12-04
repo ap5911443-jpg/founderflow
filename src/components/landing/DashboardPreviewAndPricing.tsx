@@ -26,6 +26,7 @@ import {
 } from 'recharts';
 import { AnimatedCounter, ScrollReveal } from '@/components/motion/MotionPrimitives';
 import { FounderFlowLogo } from '@/components/brand/FounderFlowLogo';
+import { PlatformBadgeIcon } from '@/components/ui/PlatformIcons';
 import { PLAN_CONFIGS } from '@/lib/entitlements';
 
 const SAMPLE_DEMO_CHART = [
@@ -459,30 +460,42 @@ export function DashboardPreviewAndPricing() {
               <p className="text-xs sm:text-sm text-zinc-500 max-w-xs leading-relaxed">
                 The SaaS founder growth command center: chronological roadmap, launch directory, marketing playbooks, CRM, and analytics.
               </p>
-              <div className="flex items-center gap-2.5 pt-1">
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 <a
-                  href="https://x.com"
+                  href="https://x.com/Aditya_pate_l"
                   target="_blank"
-                  rel="noreferrer"
-                  className="rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs text-zinc-600 hover:text-zinc-900"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:border-zinc-300 hover:text-zinc-900 transition-colors"
                 >
+                  <PlatformBadgeIcon logoKey="x" className="h-3.5 w-3.5" />
                   X
                 </a>
                 <a
-                  href="https://www.linkedin.com"
+                  href="https://www.linkedin.com/in/aditya-patel-652b832a9/"
                   target="_blank"
-                  rel="noreferrer"
-                  className="rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs text-zinc-600 hover:text-zinc-900"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:border-zinc-300 hover:text-zinc-900 transition-colors"
                 >
+                  <PlatformBadgeIcon logoKey="linkedin" className="h-3.5 w-3.5" />
                   LinkedIn
                 </a>
                 <a
-                  href="https://github.com"
+                  href="https://github.com/ap5911443-jpg"
                   target="_blank"
-                  rel="noreferrer"
-                  className="rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs text-zinc-600 hover:text-zinc-900"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:border-zinc-300 hover:text-zinc-900 transition-colors"
                 >
+                  <PlatformBadgeIcon logoKey="github" className="h-3.5 w-3.5" />
                   GitHub
+                </a>
+                <a
+                  href="https://www.instagram.com/theaditya.patel?bqrl=MTg4czVzbHh5MDVkdA%3D%3D&utm_source=qr"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:border-zinc-300 hover:text-zinc-900 transition-colors"
+                >
+                  <PlatformBadgeIcon logoKey="instagram" className="h-3.5 w-3.5" />
+                  Instagram
                 </a>
               </div>
             </div>
