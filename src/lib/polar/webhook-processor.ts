@@ -1,4 +1,5 @@
 import type { webhooks } from '@polar-sh/sdk/2026-10';
+import { captureServerEvent } from '@/lib/analytics/posthog-server';
 import {
   claimWebhookEventIdempotency,
   completeWebhookEventIdempotency,
@@ -162,6 +163,18 @@ async function handleSubscriptionEvent(
     amountCents: typeof sub.amount === 'number' ? sub.amount : 0,
     currency: sub.currency || 'usd',
     status,
+  });
+
+  await captureServerEvent({
+    distinctId: userId,
+    event: `polar_${event.type.replace('.', '_')}`,
+    properties: {
+      plan,
+      billing_interval: billingInterval,
+      status,
+      amount_cents: typeof sub.amount === 'number' ? sub.amount : 0,
+      currency: sub.currency || 'usd',
+    },
   });
 
   return { userId };

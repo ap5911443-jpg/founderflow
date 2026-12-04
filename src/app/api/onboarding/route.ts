@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { AuthError, requireAuthContext } from '@/lib/auth/session';
+import { captureServerEvent } from '@/lib/analytics/posthog-server';
 import { upsertStartupAndSeedRoadmap } from '@/lib/db/repository';
 
 const onboardingSchema = z.object({
@@ -33,6 +34,17 @@ export async function POST(req: Request) {
       stage: parsed.data.stage,
       goals: parsed.data.goals,
       marketingExperience: parsed.data.marketingExperience,
+    });
+
+    await captureServerEvent({
+      distinctId: ctx.userId,
+      event: 'startup_profile_saved',
+      properties: {
+        category: parsed.data.category,
+        stage: parsed.data.stage,
+        goals_count: parsed.data.goals.length,
+        seeded_tasks: result.seededTasksCount,
+      },
     });
 
     return NextResponse.json({

@@ -1,6 +1,9 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, Lock, Sparkles } from 'lucide-react';
+import { captureEvent } from '@/lib/analytics/posthog-client';
 import { PLAN_CONFIGS } from '@/lib/entitlements';
 
 export function UpgradePromptCard({
@@ -28,6 +31,12 @@ export function UpgradePromptCard({
       <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-2.5">
         <Link
           href={`/dashboard/billing?highlight=${requiredPlan}`}
+          onClick={() =>
+            captureEvent('upgrade_prompt_clicked', {
+              required_plan: requiredPlan,
+              feature_title: featureTitle,
+            })
+          }
           className="inline-flex items-center gap-2 rounded-lg bg-zinc-950 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800 transition-colors"
         >
           Upgrade to {plan.name}

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -27,6 +27,7 @@ import {
   X,
 } from 'lucide-react';
 import { FounderFlowLogo } from '@/components/brand/FounderFlowLogo';
+import { identifyUser, resetPostHog } from '@/lib/analytics/posthog-client';
 import type { StartupProfile, SubscriptionPlan, UserProfile } from '@/types/domain';
 
 interface NavItem {
@@ -73,7 +74,27 @@ export function DashboardShell({
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  useEffect(() => {
+    identifyUser(profile.id, {
+      email: profile.email,
+      name: profile.fullName || undefined,
+      plan: effectivePlan,
+      startup_name: startup?.name || undefined,
+      startup_category: startup?.category || undefined,
+      startup_stage: startup?.stage || undefined,
+    });
+  }, [
+    profile.id,
+    profile.email,
+    profile.fullName,
+    effectivePlan,
+    startup?.name,
+    startup?.category,
+    startup?.stage,
+  ]);
+
   async function handleLogout() {
+    resetPostHog();
     await fetch('/api/auth/logout', { method: 'POST' });
     router.push('/login');
     router.refresh();

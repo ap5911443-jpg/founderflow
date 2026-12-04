@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, Loader2, Plug, RefreshCw, Trash2, X } from 'lucide-react';
+import { captureEvent } from '@/lib/analytics/posthog-client';
 import { INTEGRATION_PROVIDERS, type ProviderDefinition } from '@/lib/integrations/providers';
 import type {
   AnalyticsSnapshot,
@@ -85,6 +86,11 @@ export function ToolIntegrationsPanel({
         return;
       }
 
+      captureEvent('integration_connected', {
+        provider: activeProviderDef.id,
+        scope,
+        sync_ok: Boolean(json.syncResult?.ok),
+      });
       await loadIntegrations();
       if (json.syncResult) {
         onDataSynced?.({
@@ -119,6 +125,10 @@ export function ToolIntegrationsPanel({
         await loadIntegrations();
         return;
       }
+      captureEvent('integration_synced', {
+        scope,
+        sync_ok: Boolean(json.syncResult?.ok),
+      });
       await loadIntegrations();
       if (json.syncResult) {
         onDataSynced?.({

@@ -10,6 +10,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { PLAN_CONFIGS } from '@/lib/entitlements';
+import { captureEvent } from '@/lib/analytics/posthog-client';
 import { formatCurrencyCents, formatDateShort } from '@/lib/utils';
 import type { BillingEvent, BillingInterval, SubscriptionPlan, UserSubscription } from '@/types/domain';
 
@@ -60,10 +61,20 @@ export default function BillingPage() {
         return;
       }
       if (json.url) {
+        captureEvent('checkout_started', {
+          plan,
+          interval,
+          mode: 'hosted',
+        });
         window.location.href = json.url;
         return;
       }
       if (json.mode === 'dev_sandbox') {
+        captureEvent('checkout_started', {
+          plan,
+          interval,
+          mode: 'dev_sandbox',
+        });
         setMessage(`Dev Sandbox: ${plan.toUpperCase()} (${interval}) activated locally for testing.`);
         await loadBilling();
       }
@@ -82,6 +93,7 @@ export default function BillingPage() {
         setError(json.error || 'Could not open billing portal.');
         return;
       }
+      captureEvent('billing_portal_opened');
       window.location.href = json.url;
     } finally {
       setActionLoading(null);

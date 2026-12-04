@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { ChevronLeft, Loader2 } from 'lucide-react';
 import { FounderFlowLogo } from '@/components/brand/FounderFlowLogo';
 import { PlatformBadgeIcon } from '@/components/ui/PlatformIcons';
+import { captureEvent } from '@/lib/analytics/posthog-client';
 
 type AuthStep = 'email' | 'code' | 'password';
 
@@ -94,6 +95,10 @@ export default function LoginPage() {
         setError(data.error || 'Invalid or expired code.');
         return;
       }
+      captureEvent('user_logged_in', {
+        method: 'email_otp',
+        onboarding_completed: Boolean(data.onboardingCompleted),
+      });
       if (!data.onboardingCompleted) {
         router.push('/onboarding');
       } else {
@@ -184,6 +189,10 @@ export default function LoginPage() {
         setError(data.error || 'Unable to sign in.');
         return;
       }
+      captureEvent('user_logged_in', {
+        method: 'password',
+        onboarding_completed: Boolean(data.onboardingCompleted),
+      });
       if (!data.onboardingCompleted) {
         router.push('/onboarding');
       } else {

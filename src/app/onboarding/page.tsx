@@ -15,6 +15,7 @@ import {
   Target,
 } from 'lucide-react';
 import { FounderFlowLogo } from '@/components/brand/FounderFlowLogo';
+import { captureEvent } from '@/lib/analytics/posthog-client';
 
 const CATEGORIES = [
   'AI SaaS',
@@ -93,6 +94,13 @@ export default function OnboardingPage() {
         setError(data.error || 'Could not save startup profile.');
         return;
       }
+      captureEvent('onboarding_completed', {
+        category,
+        stage,
+        goals_count: goals.length || 1,
+        marketing_experience: marketingExperience,
+        seeded_tasks: data.seededTasksCount || 42,
+      });
       setSeededCount(data.seededTasksCount || 42);
       setStep(6);
     } catch {

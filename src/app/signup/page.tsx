@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { ChevronLeft, Loader2 } from 'lucide-react';
 import { FounderFlowLogo } from '@/components/brand/FounderFlowLogo';
 import { PlatformBadgeIcon } from '@/components/ui/PlatformIcons';
+import { captureEvent } from '@/lib/analytics/posthog-client';
 
 type SignUpStep = 'email' | 'code' | 'password';
 
@@ -95,6 +96,10 @@ export default function SignUpPage() {
         setError(data.error || 'Invalid or expired verification code.');
         return;
       }
+      captureEvent('user_signed_up', {
+        method: 'email_otp',
+        onboarding_completed: Boolean(data.onboardingCompleted),
+      });
       if (!data.onboardingCompleted) {
         router.push('/onboarding');
       } else {
@@ -193,6 +198,10 @@ export default function SignUpPage() {
         await sendOtpCode(email.trim());
         return;
       }
+      captureEvent('user_signed_up', {
+        method: 'password',
+        onboarding_completed: false,
+      });
       router.push('/onboarding');
       router.refresh();
     } catch {

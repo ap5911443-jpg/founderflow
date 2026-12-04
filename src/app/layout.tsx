@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PostHogProvider } from '@/components/analytics/PostHogProvider';
 import './globals.css';
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
@@ -52,7 +53,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen bg-white text-zinc-900 antialiased selection:bg-[#ff5a00]/15 selection:text-zinc-900">
-        {children}
+        <PostHogProvider>{children}</PostHogProvider>
       </body>
     </html>
   );
