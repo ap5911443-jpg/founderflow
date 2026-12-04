@@ -42,9 +42,13 @@ export async function GET() {
       getSubscriptionAndPlan(ctx.userId),
     ]);
 
+    const visibleTasks =
+      effectivePlan === 'free' ? tasks.filter((t) => t.phaseNumber === 1) : tasks;
+
     return NextResponse.json({
       phases,
-      tasks: effectivePlan === 'free' ? [] : tasks,
+      tasks: visibleTasks,
+      lockedTaskCount: effectivePlan === 'free' ? tasks.filter((t) => t.phaseNumber > 1).length : 0,
       effectivePlan,
     });
   } catch (err) {

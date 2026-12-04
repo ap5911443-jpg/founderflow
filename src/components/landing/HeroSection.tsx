@@ -147,7 +147,8 @@ export function HeroSection() {
               className="mt-5 flex flex-wrap items-center gap-3.5 text-[13px] text-zinc-500"
             >
               <span>
-                From <strong className="font-semibold text-zinc-900">$5.99/mo</strong>
+                <strong className="font-semibold text-zinc-900">Phase 1 free</strong> · Full plans from{' '}
+                <strong className="font-semibold text-zinc-900">$5.99/mo</strong>
               </span>
               <span className="text-zinc-300">·</span>
               <a

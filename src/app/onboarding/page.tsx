@@ -380,14 +380,23 @@ export default function OnboardingPage() {
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => router.push('/dashboard/billing')}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-zinc-950 px-5 py-2.5 text-xs font-medium text-white hover:bg-zinc-800 transition-colors cursor-pointer"
-                >
-                  Choose Plan
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </button>
+                <div className="flex flex-col sm:flex-row gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => router.push('/dashboard')}
+                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-zinc-950 px-5 py-2.5 text-xs font-medium text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+                  >
+                    Open Workspace (Phase 1 Unlocked)
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => router.push('/dashboard/billing')}
+                    className="inline-flex items-center justify-center rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 transition-colors cursor-pointer"
+                  >
+                    View Plans
+                  </button>
+                </div>
               </motion.div>
             )}
           </AnimatePresence>

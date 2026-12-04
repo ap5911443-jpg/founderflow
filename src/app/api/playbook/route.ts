@@ -14,12 +14,14 @@ export async function GET() {
 
     const canStarter = hasFeatureAccess(subscription, 'playbook_starter');
     const canPro = hasFeatureAccess(subscription, 'playbook_advanced');
+    const firstStarterId = guides.find((g) => g.tierRequired !== 'pro')?.id ?? guides[0]?.id;
 
     const sanitized = guides.map((g) => {
+      const isFreeSample = effectivePlan === 'free' && g.id === firstStarterId;
       const unlocked =
-        g.tierRequired === 'pro' ? canPro : canStarter;
+        isFreeSample || (g.tierRequired === 'pro' ? canPro : canStarter);
       if (unlocked) {
-        return { ...g, locked: false };
+        return { ...g, locked: false, isFreeSample };
       }
       return {
         ...g,
@@ -28,6 +30,7 @@ export async function GET() {
         templates: [],
         commonMistakes: [],
         locked: true,
+        isFreeSample: false,
       };
     });
 

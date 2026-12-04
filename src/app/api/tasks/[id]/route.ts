@@ -40,11 +40,13 @@ export async function PATCH(
       return NextResponse.json({ error: 'Task not found.' }, { status: 404 });
     }
 
-    await requireFeatureEntitlement(
-      ctx.userId,
-      'checklist_core',
-      'Updating roadmap tasks requires a Starter or Pro subscription.'
-    );
+    if (existing.phaseNumber > 1) {
+      await requireFeatureEntitlement(
+        ctx.userId,
+        'checklist_core',
+        'Phases 2–14 require a Starter or Pro subscription.'
+      );
+    }
 
     const updated = await updateUserTask(ctx.userId, id, parsed.data);
     return NextResponse.json({ task: updated });

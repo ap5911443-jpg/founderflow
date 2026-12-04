@@ -1,14 +1,14 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
-  AlertTriangle,
   ExternalLink,
   Loader2,
+  Lock,
   Search,
   Star,
 } from 'lucide-react';
-import { UpgradePromptCard } from '@/components/dashboard/UpgradePromptCard';
 import { PlatformBadgeIcon } from '@/components/ui/PlatformIcons';
 import type {
   LaunchPlatform,
@@ -79,17 +79,8 @@ export default function LaunchDirectoryPage() {
     );
   }
 
-  if (effectivePlan === 'free') {
-    return (
-      <UpgradePromptCard
-        requiredPlan="starter"
-        featureTitle="Launch Directory"
-        description="Browse SaaS launch platforms, bookmark favorites, and track submissions."
-      />
-    );
-  }
-
   const categories = Array.from(new Set(platforms.map((p) => p.category)));
+  const isPreview = effectivePlan === 'free';
   const filtered = platforms.filter((p) => {
     const sub = getSub(p.id);
     if (favoritesOnly && !sub?.isFavorite) return false;
@@ -104,17 +95,37 @@ export default function LaunchDirectoryPage() {
     }
     return true;
   });
+  const unlockedPlatforms = isPreview ? filtered.slice(0, 3) : filtered;
+  const lockedPlatforms = isPreview ? filtered.slice(3) : [];
 
   return (
     <div className="space-y-6">
+      {isPreview && (
+        <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/80 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs text-zinc-700">
+            <span className="rounded-md bg-zinc-950 px-1.5 py-0.5 text-[10px] font-medium text-white">FREE SAMPLE</span>
+            <span>3 launch directories unlocked. Unlock all {platforms.length}+ platforms &amp; submission tracking.</span>
+          </div>
+          <Link
+            href="/dashboard/billing"
+            className="rounded-lg bg-zinc-950 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-800"
+          >
+            Unlock All ($5.99/mo)
+          </Link>
+        </div>
+      )}
+
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-xl font-semibold tracking-tight text-zinc-950">Launch Directory</h1>
         <span className="text-xs text-zinc-500">Verify rules directly on target site before submitting.</span>
       </div>
 
       {errorMsg && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">
-          {errorMsg}
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700 flex items-center justify-between gap-3">
+          <span>{errorMsg}</span>
+          <Link href="/dashboard/billing" className="font-semibold underline text-zinc-900 shrink-0">
+            Upgrade
+          </Link>
         </div>
       )}
 
@@ -162,7 +173,7 @@ export default function LaunchDirectoryPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-        {filtered.map((platform) => {
+        {unlockedPlatforms.map((platform) => {
           const sub = getSub(platform.id);
           const status = sub?.status || 'not_submitted';
           const isFav = Boolean(sub?.isFavorite);
@@ -258,6 +269,37 @@ export default function LaunchDirectoryPage() {
             </div>
           );
         })}
+
+        {lockedPlatforms.slice(0, 3).map((platform) => (
+          <div
+            key={platform.id}
+            className="rounded-xl border border-dashed border-zinc-200 bg-zinc-50/70 p-5 flex flex-col justify-between gap-4"
+          >
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-100 border border-zinc-200/70 opacity-70">
+                    <PlatformBadgeIcon logoKey={platform.logoKey} className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <h2 className="text-sm font-semibold text-zinc-900">{platform.name}</h2>
+                    <div className="text-[11px] text-zinc-500">{platform.category}</div>
+                  </div>
+                </div>
+                <Lock className="h-3.5 w-3.5 text-zinc-400" />
+              </div>
+              <p className="text-xs text-zinc-500 blur-[2px] select-none line-clamp-2">
+                {platform.description}
+              </p>
+            </div>
+            <Link
+              href="/dashboard/billing"
+              className="rounded-lg border border-zinc-200 bg-white py-2 text-center text-xs font-medium text-zinc-900 hover:bg-zinc-50"
+            >
+              Unlock {lockedPlatforms.length} more directories
+            </Link>
+          </div>
+        ))}
       </div>
 
       {editingPlatform && (

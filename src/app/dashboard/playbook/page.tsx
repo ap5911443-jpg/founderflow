@@ -14,10 +14,9 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { UpgradePromptCard } from '@/components/dashboard/UpgradePromptCard';
 import type { MarketingGuide, SubscriptionPlan } from '@/types/domain';
 
-type GuideWithLock = MarketingGuide & { locked?: boolean };
+type GuideWithLock = MarketingGuide & { locked?: boolean; isFreeSample?: boolean };
 
 export default function MarketingPlaybookPage() {
   const [guides, setGuides] = useState<GuideWithLock[]>([]);
@@ -46,17 +45,8 @@ export default function MarketingPlaybookPage() {
     );
   }
 
-  if (effectivePlan === 'free') {
-    return (
-      <UpgradePromptCard
-        requiredPlan="starter"
-        featureTitle="Marketing Playbook"
-        description="Access step-by-step marketing guides, templates, and KPIs."
-      />
-    );
-  }
-
   const categories = Array.from(new Set(guides.map((g) => g.category)));
+  const isPreview = effectivePlan === 'free';
   const filtered = guides.filter((g) => {
     if (categoryFilter !== 'all' && g.category !== categoryFilter) return false;
     if (search && !g.channelName.toLowerCase().includes(search.toLowerCase())) return false;
@@ -71,6 +61,21 @@ export default function MarketingPlaybookPage() {
 
   return (
     <div className="space-y-6">
+      {isPreview && (
+        <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/80 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs text-zinc-700">
+            <span className="rounded-md bg-zinc-950 px-1.5 py-0.5 text-[10px] font-medium text-white">FREE SAMPLE</span>
+            <span>1 playbook is unlocked with copyable templates. Unlock all {guides.length} playbooks anytime.</span>
+          </div>
+          <Link
+            href="/dashboard/billing"
+            className="rounded-lg bg-zinc-950 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-800"
+          >
+            Unlock All Playbooks
+          </Link>
+        </div>
+      )}
+
       <h1 className="text-xl font-semibold tracking-tight text-zinc-950">Marketing Playbook</h1>
 
       <div className="flex flex-col sm:flex-row gap-3">
@@ -107,12 +112,21 @@ export default function MarketingPlaybookPage() {
                 <span className="rounded-md bg-zinc-100 px-2 py-0.5 text-[10px] font-mono text-zinc-600">
                   {guide.category}
                 </span>
-                {guide.tierRequired === 'pro' && (
+                {guide.isFreeSample ? (
+                  <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
+                    Unlocked
+                  </span>
+                ) : guide.locked ? (
+                  <span className="inline-flex items-center gap-1 rounded-md bg-zinc-100 px-2 py-0.5 text-[10px] font-medium text-zinc-600">
+                    <Lock className="h-3 w-3" />
+                    {guide.tierRequired === 'pro' ? 'PRO' : 'STARTER'}
+                  </span>
+                ) : guide.tierRequired === 'pro' ? (
                   <span className="inline-flex items-center gap-1 rounded-md bg-zinc-950 px-2 py-0.5 text-[10px] font-medium text-white">
-                    {guide.locked ? <Lock className="h-3 w-3" /> : <Sparkles className="h-3 w-3" />}
+                    <Sparkles className="h-3 w-3" />
                     PRO
                   </span>
-                )}
+                ) : null}
               </div>
               <h2 className="text-base font-semibold text-zinc-950 flex items-center gap-2">
                 <BookOpen className="h-4 w-4 text-zinc-400" />
@@ -156,15 +170,22 @@ export default function MarketingPlaybookPage() {
             {selected.locked ? (
               <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-6 text-center space-y-3">
                 <Lock className="h-5 w-5 text-zinc-900 mx-auto" />
-                <h3 className="text-base font-semibold text-zinc-950">Pro Guide</h3>
+                <h3 className="text-base font-semibold text-zinc-950">
+                  {selected.tierRequired === 'pro' ? 'Pro Guide' : 'Starter Guide'}
+                </h3>
                 <p className="text-xs text-zinc-600 max-w-md mx-auto">
-                  {selected.overview} Upgrade to Pro to unlock this guide.
+                  {selected.overview}
                 </p>
+                {selected.steps?.[0] && (
+                  <div className="rounded-lg border border-zinc-200 bg-white p-3 text-left text-xs text-zinc-600 max-w-md mx-auto">
+                    <span className="font-medium text-zinc-900">Step 1 preview:</span> {selected.steps[0]}
+                  </div>
+                )}
                 <Link
-                  href="/dashboard/billing?highlight=pro"
+                  href={`/dashboard/billing?highlight=${selected.tierRequired === 'pro' ? 'pro' : 'starter'}`}
                   className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-4 py-2 text-xs font-medium text-white"
                 >
-                  Upgrade to Pro
+                  Unlock {selected.tierRequired === 'pro' ? 'Pro ($14.99/mo)' : 'Starter ($5.99/mo)'}
                 </Link>
               </div>
             ) : (

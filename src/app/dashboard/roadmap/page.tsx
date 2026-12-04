@@ -9,11 +9,11 @@ import {
   Kanban,
   List,
   Loader2,
+  Lock,
   Plus,
   Search,
 } from 'lucide-react';
 import { TaskDetailModal } from '@/components/dashboard/TaskDetailModal';
-import { UpgradePromptCard } from '@/components/dashboard/UpgradePromptCard';
 import type { RoadmapPhase, SubscriptionPlan, TaskPriority, TaskStatus, UserTask } from '@/types/domain';
 
 export default function RoadmapPage() {
@@ -116,18 +116,25 @@ export default function RoadmapPage() {
     );
   }
 
-  if (effectivePlan === 'free') {
-    return (
-      <UpgradePromptCard
-        featureTitle="Startup Roadmap (14 Phases)"
-        requiredPlan="starter"
-        description="Subscribe to Starter ($5.99/mo) or Pro ($14.99/mo) to unlock all 14 chronological roadmap phases and guided execution tasks."
-      />
-    );
-  }
+  const isPreview = effectivePlan === 'free';
 
   return (
     <div className="space-y-6">
+      {isPreview && (
+        <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/80 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs text-zinc-700">
+            <span className="rounded-md bg-zinc-950 px-1.5 py-0.5 text-[10px] font-medium text-white">FREE</span>
+            <span>Phase 1 (Business Foundation) is interactive. Unlock Phases 2–14 anytime.</span>
+          </div>
+          <Link
+            href="/dashboard/billing"
+            className="rounded-lg bg-zinc-950 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-800"
+          >
+            Unlock All 14 Phases ($5.99/mo)
+          </Link>
+        </div>
+      )}
+
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <h1 className="text-xl font-semibold tracking-tight text-zinc-950">Roadmap</h1>
         <div className="flex flex-wrap items-center gap-2">
@@ -151,13 +158,15 @@ export default function RoadmapPage() {
               <Kanban className="h-3.5 w-3.5" /> Kanban
             </button>
           </div>
-          <button
-            type="button"
-            onClick={() => setShowNewModal(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-3.5 py-2 text-xs font-medium text-white hover:bg-zinc-800 cursor-pointer"
-          >
-            <Plus className="h-3.5 w-3.5" /> Add Task
-          </button>
+          {!isPreview && (
+            <button
+              type="button"
+              onClick={() => setShowNewModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-3.5 py-2 text-xs font-medium text-white hover:bg-zinc-800 cursor-pointer"
+            >
+              <Plus className="h-3.5 w-3.5" /> Add Task
+            </button>
+          )}
         </div>
       </div>
 
@@ -199,28 +208,47 @@ export default function RoadmapPage() {
             .filter((p) => selectedPhase === 'all' || p.phaseNumber === selectedPhase)
             .map((phase) => {
               const pTasks = filteredTasks.filter((t) => t.phaseNumber === phase.phaseNumber);
-              if (search && pTasks.length === 0) return null;
+              const phaseLocked = isPreview && phase.phaseNumber > 1;
+              if (search && pTasks.length === 0 && !phaseLocked) return null;
               const doneCount = pTasks.filter((t) => t.status === 'completed').length;
 
               return (
-                <section key={phase.phaseNumber} className="ff-card rounded-2xl p-5">
+                <section key={phase.phaseNumber} className="rounded-xl border border-zinc-200/80 bg-white p-5">
                   <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-zinc-200/70">
                     <div className="flex items-center gap-3">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-zinc-900 font-mono text-xs font-bold text-white">
+                      <span className={`flex h-8 w-8 items-center justify-center rounded-lg font-mono text-xs font-bold ${phaseLocked ? 'bg-zinc-100 text-zinc-400' : 'bg-zinc-950 text-white'}`}>
                         {phase.phaseNumber}
                       </span>
                       <div>
-                        <h2 className="text-base font-semibold text-zinc-900 flex items-center gap-2">
+                        <h2 className="text-sm font-semibold text-zinc-950 flex items-center gap-2">
                           {phase.title}
                         </h2>
                         <p className="text-xs text-zinc-500">{phase.summary}</p>
                       </div>
                     </div>
-                    <div className="text-xs font-mono font-medium text-zinc-600">
-                      {doneCount}/{pTasks.length}
-                    </div>
+                    {phaseLocked ? (
+                      <Link
+                        href="/dashboard/billing"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[11px] font-medium text-zinc-700 hover:bg-zinc-100"
+                      >
+                        <Lock className="h-3 w-3 text-zinc-400" />
+                        Unlock Starter
+                      </Link>
+                    ) : (
+                      <div className="text-xs font-mono font-medium text-zinc-600">
+                        {doneCount}/{pTasks.length}
+                      </div>
+                    )}
                   </div>
 
+                  {phaseLocked ? (
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed border-zinc-200 bg-zinc-50/50 px-4 py-3 text-xs text-zinc-500">
+                      <span>Guided tasks, checklists &amp; tools unlock with Starter ($5.99/mo).</span>
+                      <Link href="/dashboard/billing" className="font-medium text-zinc-950 hover:underline">
+                        Unlock ›
+                      </Link>
+                    </div>
+                  ) : (
                   <div className="mt-4 space-y-2.5">
                     {pTasks.map((task) => {
                         const completed = task.status === 'completed';
@@ -285,6 +313,7 @@ export default function RoadmapPage() {
                         );
                       })}
                     </div>
+                  )}
                 </section>
               );
             })}

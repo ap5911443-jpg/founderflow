@@ -10,12 +10,12 @@ import {
   Compass,
   FlaskConical,
   Loader2,
+  Lock,
   Rocket,
   Sparkles,
   Target,
   Users,
 } from 'lucide-react';
-import { UpgradePromptCard } from '@/components/dashboard/UpgradePromptCard';
 import {
   Bar,
   BarChart,
@@ -108,19 +108,31 @@ export default function DashboardOverviewPage() {
   }
 
   const { profile, startup, effectivePlan, stats, dueToday, overdue, upcoming, phaseProgress } = data;
-
-  if (effectivePlan === 'free') {
-    return (
-      <UpgradePromptCard
-        featureTitle="FounderFlow Command Center"
-        requiredPlan="starter"
-        description="Subscribe to Starter ($5.99/mo) or Pro ($14.99/mo) to unlock your personalized 14-phase startup roadmap, launch directory, playbooks, CRM, and analytics."
-      />
-    );
-  }
+  const isPreview = effectivePlan === 'free';
+  const visibleTasks = (dueToday.length > 0 ? dueToday : upcoming).filter((t) =>
+    isPreview ? t.phaseNumber === 1 : true
+  );
 
   return (
     <div className="space-y-6">
+      {isPreview && (
+        <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/80 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs text-zinc-700">
+            <Sparkles className="h-3.5 w-3.5 text-zinc-900 shrink-0" />
+            <span>
+              <strong className="font-semibold text-zinc-950">Starter Taste:</strong> Phase 1, 1 marketing playbook &amp; 3 launch directories are unlocked.
+            </span>
+          </div>
+          <Link
+            href="/dashboard/billing"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-800 transition-colors"
+          >
+            Unlock All 14 Phases ($5.99/mo)
+            <ArrowRight className="h-3 w-3" />
+          </Link>
+        </div>
+      )}
+
       {/* Clean Overview Header */}
       <div className="rounded-xl border border-zinc-200/80 bg-white p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
         <div className="min-w-0">
@@ -292,7 +304,7 @@ export default function DashboardOverviewPage() {
             )}
 
             <div className="space-y-2">
-              {(dueToday.length > 0 ? dueToday : upcoming).slice(0, 4).map((task) => (
+              {visibleTasks.slice(0, 4).map((task) => (
                 <Link
                   key={task.id}
                   href="/dashboard/roadmap"
@@ -307,8 +319,20 @@ export default function DashboardOverviewPage() {
                   </span>
                 </Link>
               ))}
-              {dueToday.length === 0 && upcoming.length === 0 && (
-                <p className="text-xs text-zinc-500 py-2">All tasks completed.</p>
+              {visibleTasks.length === 0 && (
+                <p className="text-xs text-zinc-500 py-2">All unlocked tasks completed.</p>
+              )}
+              {isPreview && (
+                <Link
+                  href="/dashboard/billing"
+                  className="flex items-center justify-between rounded-lg border border-dashed border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-600 hover:border-zinc-400 hover:text-zinc-950"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Lock className="h-3.5 w-3.5 text-zinc-400" />
+                    Phases 2–14 ({Math.max(0, stats.totalTasks - 3)} more tasks)
+                  </span>
+                  <span className="font-medium text-zinc-950">Unlock ›</span>
+                </Link>
               )}
             </div>
           </div>
