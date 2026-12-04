@@ -79,46 +79,52 @@ export function DashboardShell({
     router.refresh();
   }
 
+  const activeNav =
+    NAV_ITEMS.find((item) =>
+      item.href === '/dashboard' ? pathname === '/dashboard' : pathname.startsWith(item.href)
+    ) ?? NAV_ITEMS[0];
+  const ActiveIcon = activeNav.icon;
+
   const planBadgeColor =
     effectivePlan === 'pro'
-      ? 'bg-zinc-900 text-white border-zinc-900'
+      ? 'bg-zinc-950 text-white border-zinc-950'
       : effectivePlan === 'starter'
-      ? 'bg-orange-50 text-[#ff5a00] border-orange-200'
-      : 'bg-amber-50 text-amber-800 border-amber-200';
+      ? 'bg-zinc-100 text-zinc-900 border-zinc-200'
+      : 'bg-zinc-100 text-zinc-500 border-zinc-200';
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between p-4 bg-white">
-      <div className="space-y-4 overflow-y-auto pr-1">
-        <div className="flex items-center justify-between px-2 pt-1">
+    <div className="flex h-full flex-col justify-between px-3 py-4 bg-[#fafafa]">
+      <div className="space-y-4 overflow-y-auto pr-0.5">
+        <div className="flex items-center justify-between px-2 pt-0.5">
           <Link href="/dashboard" onClick={() => setMobileOpen(false)}>
             <FounderFlowLogo size="sm" tone="light" />
           </Link>
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
-            className="lg:hidden rounded-full p-1.5 text-zinc-500 hover:text-zinc-900"
+            className="lg:hidden rounded-lg p-1.5 text-zinc-500 hover:text-zinc-900"
             aria-label="Close sidebar"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Startup Context Card */}
-        <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/80 p-3">
-          <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <div className="text-xs font-semibold text-zinc-900 truncate">
-                {startup?.name || 'My SaaS'}
-              </div>
-              <div className="text-[11px] text-zinc-500 truncate">
-                {startup?.category || 'SaaS'}
-              </div>
-            </div>
-            <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${planBadgeColor}`}>
-              {effectivePlan === 'free' ? 'Inactive' : effectivePlan}
+        {/* Startup Switcher Card */}
+        <Link
+          href="/dashboard/startup"
+          onClick={() => setMobileOpen(false)}
+          className="flex items-center justify-between gap-2 rounded-xl border border-zinc-200/80 bg-white px-3 py-2 shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:border-zinc-300 transition-colors"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="h-2.5 w-2.5 rounded-full bg-zinc-300 shrink-0" />
+            <span className="text-xs font-medium text-zinc-900 truncate">
+              {startup?.name || 'My SaaS'}
             </span>
           </div>
-        </div>
+          <span className={`rounded-md border px-1.5 py-0.5 text-[10px] font-medium uppercase shrink-0 ${planBadgeColor}`}>
+            {effectivePlan === 'free' ? 'Setup' : effectivePlan}
+          </span>
+        </Link>
 
         {/* Navigation Links */}
         <nav aria-label="Dashboard navigation" className="space-y-0.5">
@@ -134,22 +140,18 @@ export function DashboardShell({
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition-all ${
+                className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors ${
                   active
-                    ? 'bg-zinc-900 text-white shadow-xs'
-                    : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100/80'
+                    ? 'bg-zinc-200/75 text-zinc-950'
+                    : 'text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100'
                 }`}
               >
                 <span className="flex items-center gap-2.5 truncate">
-                  <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#ff5a00]' : 'text-zinc-400'}`} />
+                  <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-zinc-950' : 'text-zinc-400'}`} />
                   <span className="truncate">{item.label}</span>
                 </span>
                 {item.badge && effectivePlan !== 'pro' && (
-                  <span
-                    className={`rounded-md px-1.5 py-0.5 text-[9px] font-mono ${
-                      active ? 'bg-white/15 text-white' : 'bg-zinc-100 text-zinc-600'
-                    }`}
-                  >
+                  <span className="rounded px-1.5 py-0.5 text-[9px] font-medium bg-zinc-100 text-zinc-500">
                     {item.badge}
                   </span>
                 )}
@@ -161,43 +163,46 @@ export function DashboardShell({
             <Link
               href="/admin"
               onClick={() => setMobileOpen(false)}
-              className="mt-2 flex items-center gap-2.5 rounded-xl border border-orange-200 bg-orange-50 px-3 py-2 text-xs font-semibold text-[#ff5a00] hover:bg-orange-100/70"
+              className="mt-2 flex items-center gap-2.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-[13px] font-medium text-zinc-900 hover:bg-zinc-100"
             >
-              <ShieldCheck className="h-4 w-4" />
-              Admin Panel
+              <ShieldCheck className="h-4 w-4 text-zinc-600" />
+              Admin
             </Link>
           )}
         </nav>
       </div>
 
       {/* Bottom User & Upgrade */}
-      <div className="pt-4 border-t border-zinc-200/70 space-y-2.5">
+      <div className="pt-3 border-t border-zinc-200/70 space-y-2.5">
         {effectivePlan !== 'pro' && (
           <Link
             href="/dashboard/billing"
             onClick={() => setMobileOpen(false)}
-            className="flex items-center justify-center gap-1.5 rounded-full bg-zinc-900 py-2 text-xs font-medium text-white hover:bg-zinc-800 transition-colors"
+            className="flex items-center justify-between rounded-lg bg-zinc-950 px-3 py-2 text-xs font-medium text-white hover:bg-zinc-800 transition-colors"
           >
-            <Sparkles className="h-3.5 w-3.5 text-[#ff5a00]" />
-            {effectivePlan === 'free' ? 'Activate Plan' : 'Upgrade to Pro'}
+            <span className="inline-flex items-center gap-1.5">
+              <Sparkles className="h-3.5 w-3.5 text-zinc-300" />
+              {effectivePlan === 'free' ? 'Upgrade' : 'Upgrade'}
+            </span>
+            <span className="text-zinc-400 text-[11px]">›</span>
           </Link>
         )}
 
-        <div className="flex items-center justify-between px-2">
+        <div className="flex items-center justify-between px-1.5">
           <div className="min-w-0">
-            <div className="text-xs font-semibold text-zinc-900 truncate">
+            <div className="text-xs font-medium text-zinc-900 truncate">
               {profile.fullName || 'Founder'}
             </div>
-            <div className="text-[10px] text-zinc-500 truncate">{profile.email}</div>
+            <div className="text-[11px] text-zinc-400 truncate">{profile.email}</div>
           </div>
           <button
             type="button"
             onClick={handleLogout}
             title="Log out"
             aria-label="Log out"
-            className="rounded-lg p-1.5 text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 cursor-pointer"
+            className="rounded-lg p-1.5 text-zinc-400 hover:text-zinc-900 hover:bg-zinc-200/60 cursor-pointer"
           >
-            <LogOut className="h-4 w-4" />
+            <LogOut className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>
@@ -205,8 +210,8 @@ export function DashboardShell({
   );
 
   return (
-    <div className="min-h-screen bg-[#fbfbfa] text-zinc-900 flex">
-      <aside className="hidden lg:block w-64 shrink-0 border-r border-zinc-200/80 bg-white sticky top-0 h-screen">
+    <div className="min-h-screen bg-white text-zinc-900 flex">
+      <aside className="hidden lg:block w-60 shrink-0 border-r border-zinc-200/70 bg-[#fafafa] sticky top-0 h-screen">
         {sidebarContent}
       </aside>
 
@@ -219,7 +224,7 @@ export function DashboardShell({
             className="fixed inset-0 z-50 lg:hidden flex"
           >
             <div
-              className="fixed inset-0 bg-zinc-950/50 backdrop-blur-xs"
+              className="fixed inset-0 bg-zinc-950/35 backdrop-blur-xs"
               onClick={() => setMobileOpen(false)}
             />
             <motion.aside
@@ -227,7 +232,7 @@ export function DashboardShell({
               animate={{ x: 0 }}
               exit={{ x: -280 }}
               transition={{ duration: 0.2 }}
-              className="relative z-10 w-72 max-w-[85vw] bg-white border-r border-zinc-200 h-full"
+              className="relative z-10 w-64 max-w-[85vw] bg-[#fafafa] border-r border-zinc-200 h-full"
             >
               {sidebarContent}
             </motion.aside>
@@ -235,49 +240,34 @@ export function DashboardShell({
         )}
       </AnimatePresence>
 
-      <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-zinc-200/70 bg-white/85 backdrop-blur-md px-4 sm:px-6 py-3">
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+      <div className="flex-1 min-w-0 flex flex-col bg-white">
+        <header className="sticky top-0 z-30 flex h-13 items-center justify-between gap-3 border-b border-zinc-200/70 bg-white px-4 sm:px-6">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open menu"
-              className="lg:hidden shrink-0 rounded-full border border-zinc-200 p-2 text-zinc-600 hover:text-zinc-900"
+              className="lg:hidden shrink-0 rounded-lg border border-zinc-200 p-1.5 text-zinc-600 hover:text-zinc-900"
             >
               <Menu className="h-4 w-4" />
             </button>
-            <div className="text-xs text-zinc-500 truncate">
-              {startup?.name ? (
-                <>
-                  <span className="hidden sm:inline">Workspace: </span>
-                  <span className="font-semibold text-zinc-900">{startup.name}</span> ·{' '}
-                  <span className="font-medium text-[#ff5a00]">{startup.stage}</span>
-                </>
-              ) : (
-                'FounderFlow Workspace'
-              )}
+            <div className="flex items-center gap-2 text-xs font-medium text-zinc-900 truncate">
+              <ActiveIcon className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
+              <span className="truncate">{activeNav.label}</span>
             </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            {(!supabaseConfigured || !stripeConfigured) && (
-              <span
-                title="Running with local SQLite persistence; connect Supabase & payment keys in .env.local for cloud deployment."
-                className="hidden md:inline-flex items-center rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-[10px] font-mono text-zinc-500"
-              >
-                {supabaseConfigured ? 'Cloud DB' : 'Local SQLite'} · {stripeConfigured ? 'Live Billing' : 'Billing Ready'}
-              </span>
-            )}
             <Link
               href="/dashboard/billing"
-              className="whitespace-nowrap rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-medium text-zinc-800 hover:bg-zinc-50"
+              className="whitespace-nowrap rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
             >
-              {effectivePlan === 'free' ? 'Select Plan' : `Plan: ${effectivePlan.toUpperCase()}`}
+              {effectivePlan === 'free' ? 'Select Plan' : effectivePlan.toUpperCase()}
             </Link>
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
           {children}
         </main>
       </div>

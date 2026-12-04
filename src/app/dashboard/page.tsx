@@ -93,8 +93,8 @@ export default function DashboardOverviewPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-24 text-zinc-500">
-        <Loader2 className="h-6 w-6 animate-spin text-[#ff5a00] mr-2.5" />
-        Loading your FounderFlow command center...
+        <Loader2 className="h-4 w-4 animate-spin text-zinc-900 mr-2" />
+        Loading overview...
       </div>
     );
   }
@@ -121,121 +121,115 @@ export default function DashboardOverviewPage() {
 
   return (
     <div className="space-y-6">
-      {/* Dark Contrast Header Banner (matching design.md high-contrast band) */}
-      <div className="ff-dark-panel rounded-3xl p-6 sm:p-8 text-white flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-        <div>
-          <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-300">
-            <span>Welcome back, {profile.fullName || 'Founder'}</span>
+      {/* Clean Overview Header */}
+      <div className="rounded-xl border border-zinc-200/80 bg-white p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
+            <span>{startup?.name || 'Your SaaS'}</span>
             <span>·</span>
-            <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-white">
-              {startup?.stage || 'Post-build growth'}
+            <span className="rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-700">
+              {startup?.stage || 'Post-build'}
             </span>
           </div>
-          <h1 className="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-white">
-            {startup?.name || 'Your SaaS'} Growth Command Center
+          <h1 className="mt-1.5 text-xl sm:text-2xl font-semibold tracking-tight text-zinc-950">
+            Overview
           </h1>
-          <p className="mt-1.5 text-sm text-zinc-400">
-            Current Roadmap Focus:{' '}
-            <strong className="text-[#ff5a00]">
-              Phase {stats.currentPhase?.phaseNumber ?? 1} — {stats.currentPhase?.title ?? 'Business Foundation'}
-            </strong>
+          <p className="mt-1 text-xs text-zinc-500">
+            Phase {stats.currentPhase?.phaseNumber ?? 1}: {stats.currentPhase?.title ?? 'Business Foundation'}
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-          <div className="rounded-2xl border border-white/10 bg-zinc-900 px-5 py-3.5 w-full sm:w-auto sm:min-w-[210px]">
-            <div className="flex items-center justify-between text-xs text-zinc-400">
-              <span>Overall Roadmap</span>
-              <span className="font-mono font-bold text-[#ff5a00]">{stats.completionPct}%</span>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 px-4 py-3 w-full sm:w-auto sm:min-w-[200px]">
+            <div className="flex items-center justify-between text-xs text-zinc-500">
+              <span>Roadmap</span>
+              <span className="font-mono font-semibold text-zinc-950">{stats.completionPct}%</span>
             </div>
-            <div className="mt-2 h-2 rounded-full bg-zinc-800 overflow-hidden">
+            <div className="mt-2 h-1.5 rounded-full bg-zinc-200 overflow-hidden">
               <div
-                className="h-full bg-[#ff5a00] transition-all duration-500"
+                className="h-full bg-zinc-950 transition-all duration-500"
                 style={{ width: `${stats.completionPct}%` }}
               />
             </div>
-            <div className="mt-1.5 text-[11px] text-zinc-400">
-              {stats.completedTasks} of {stats.totalTasks} tasks completed
+            <div className="mt-1.5 text-[11px] text-zinc-500">
+              {stats.completedTasks} / {stats.totalTasks} tasks
             </div>
           </div>
 
           <Link
             href="/dashboard/roadmap"
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-medium text-zinc-950 hover:bg-zinc-200 transition-colors"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-zinc-950 px-4 py-2.5 text-xs font-medium text-white hover:bg-zinc-800 transition-colors"
           >
-            <Compass className="h-4 w-4 text-[#ff5a00]" />
-            Open Roadmap
+            <Compass className="h-3.5 w-3.5" />
+            Roadmap
           </Link>
         </div>
       </div>
 
       {/* KPI Summary Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="ff-card rounded-2xl p-4">
+        <div className="rounded-xl border border-zinc-200/80 bg-white p-4">
           <div className="flex items-center justify-between text-xs text-zinc-500">
-            <span>Tasks Due Today</span>
-            <CalendarClock className="h-4 w-4 text-[#ff5a00]" />
+            <span>Due Today</span>
+            <CalendarClock className="h-4 w-4 text-zinc-400" />
           </div>
-          <div className="mt-2 text-2xl font-bold text-zinc-900">{stats.dueTodayCount}</div>
+          <div className="mt-2 text-2xl font-semibold tracking-tight text-zinc-950">{stats.dueTodayCount}</div>
           <div className="mt-1 text-[11px] text-zinc-500">
             {stats.overdueCount > 0 ? (
               <span className="text-rose-600 font-medium">{stats.overdueCount} overdue</span>
             ) : (
-              <span>{stats.upcomingCount} remaining</span>
+              <span>{stats.upcomingCount} upcoming</span>
             )}
           </div>
         </div>
 
-        <div className="ff-card rounded-2xl p-4">
+        <div className="rounded-xl border border-zinc-200/80 bg-white p-4">
           <div className="flex items-center justify-between text-xs text-zinc-500">
-            <span>Marketing Experiments</span>
-            <FlaskConical className="h-4 w-4 text-zinc-900" />
+            <span>Experiments</span>
+            <FlaskConical className="h-4 w-4 text-zinc-400" />
           </div>
-          <div className="mt-2 text-2xl font-bold text-zinc-900">{stats.experimentsCount}</div>
+          <div className="mt-2 text-2xl font-semibold tracking-tight text-zinc-950">{stats.experimentsCount}</div>
           <div className="mt-1 text-[11px] text-zinc-500">
             {stats.activeExperimentsCount} running · {stats.experimentSignups} signups
           </div>
         </div>
 
-        <div className="ff-card rounded-2xl p-4">
+        <div className="rounded-xl border border-zinc-200/80 bg-white p-4">
           <div className="flex items-center justify-between text-xs text-zinc-500">
-            <span>Customer Leads (CRM)</span>
-            <Users className="h-4 w-4 text-emerald-600" />
+            <span>Leads</span>
+            <Users className="h-4 w-4 text-zinc-400" />
           </div>
-          <div className="mt-2 text-2xl font-bold text-zinc-900">{stats.totalLeads}</div>
+          <div className="mt-2 text-2xl font-semibold tracking-tight text-zinc-950">{stats.totalLeads}</div>
           <div className="mt-1 text-[11px] text-zinc-500">
             {stats.convertedCustomers} converted · {formatCurrencyCents(stats.crmRevenueCents)}
           </div>
         </div>
 
-        <div className="ff-card rounded-2xl p-4">
+        <div className="rounded-xl border border-zinc-200/80 bg-white p-4">
           <div className="flex items-center justify-between text-xs text-zinc-500">
-            <span>Directories Launched</span>
-            <Rocket className="h-4 w-4 text-[#ff5a00]" />
+            <span>Directories</span>
+            <Rocket className="h-4 w-4 text-zinc-400" />
           </div>
-          <div className="mt-2 text-2xl font-bold text-zinc-900">{stats.submittedPlatformsCount}</div>
+          <div className="mt-2 text-2xl font-semibold tracking-tight text-zinc-950">{stats.submittedPlatformsCount}</div>
           <div className="mt-1 text-[11px] text-zinc-500">
-            {stats.scheduledContentCount} content items scheduled
+            {stats.scheduledContentCount} posts scheduled
           </div>
         </div>
       </div>
 
       {/* Main Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 ff-card rounded-2xl p-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-7 rounded-xl border border-zinc-200/80 bg-white p-5">
           <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="text-base font-semibold text-zinc-900">14-Phase Roadmap Progress</h2>
-              <p className="text-xs text-zinc-500">Live task completion percentage across every startup stage</p>
-            </div>
-            <Link href="/dashboard/checklist" className="text-xs font-medium text-[#ff5a00] hover:underline flex items-center gap-1">
+            <h2 className="text-sm font-semibold text-zinc-950">Roadmap Progress</h2>
+            <Link href="/dashboard/checklist" className="text-xs font-medium text-zinc-600 hover:text-zinc-950 flex items-center gap-1">
               Checklist <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={phaseProgress}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(24,24,27,0.08)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(24,24,27,0.06)" />
                 <XAxis
                   dataKey="phaseNumber"
                   tickFormatter={(v) => `P${v}`}
@@ -247,7 +241,7 @@ export default function DashboardOverviewPage() {
                   contentStyle={{
                     backgroundColor: '#ffffff',
                     border: '1px solid #e4e4e7',
-                    borderRadius: '12px',
+                    borderRadius: '10px',
                     fontSize: '12px',
                     color: '#18181b',
                   }}
@@ -257,11 +251,11 @@ export default function DashboardOverviewPage() {
                     return found ? `Phase ${found.phaseNumber}: ${found.title}` : `Phase ${label}`;
                   }}
                 />
-                <Bar dataKey="percent" radius={[6, 6, 0, 0]}>
+                <Bar dataKey="percent" radius={[5, 5, 0, 0]}>
                   {phaseProgress.map((entry) => (
                     <Cell
                       key={entry.phaseNumber}
-                      fill={entry.percent > 0 ? '#ff5a00' : '#e4e4e7'}
+                      fill={entry.percent > 0 ? '#18181b' : '#e4e4e7'}
                     />
                   ))}
                 </Bar>
@@ -271,10 +265,10 @@ export default function DashboardOverviewPage() {
         </div>
 
         <div className="lg:col-span-5 space-y-5">
-          <div className="ff-card rounded-2xl p-5">
+          <div className="rounded-xl border border-zinc-200/80 bg-white p-5">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-base font-semibold text-zinc-900">Next Priority Tasks</h2>
-              <Link href="/dashboard/roadmap" className="text-xs font-medium text-[#ff5a00] hover:underline">
+              <h2 className="text-sm font-semibold text-zinc-950">Next Tasks</h2>
+              <Link href="/dashboard/roadmap" className="text-xs font-medium text-zinc-600 hover:text-zinc-950">
                 View all
               </Link>
             </div>
@@ -285,7 +279,7 @@ export default function DashboardOverviewPage() {
                   <Link
                     key={t.id}
                     href="/dashboard/checklist"
-                    className="flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700"
+                    className="flex items-center justify-between rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700"
                   >
                     <span className="flex items-center gap-2 truncate">
                       <AlertCircle className="h-3.5 w-3.5 text-rose-600 shrink-0" />
@@ -302,34 +296,34 @@ export default function DashboardOverviewPage() {
                 <Link
                   key={task.id}
                   href="/dashboard/roadmap"
-                  className="flex items-center justify-between rounded-xl border border-zinc-200/70 bg-zinc-50/70 px-3 py-2.5 text-xs hover:bg-zinc-100/80"
+                  className="flex items-center justify-between rounded-lg border border-zinc-200/70 bg-zinc-50/70 px-3 py-2 text-xs hover:bg-zinc-100/80"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-[#ff5a00] shrink-0" />
+                    <CheckCircle2 className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
                     <span className="text-zinc-800 font-medium truncate">{task.title}</span>
                   </div>
-                  <span className="rounded-full bg-white border border-zinc-200 px-2 py-0.5 font-mono text-[10px] text-zinc-500 shrink-0">
+                  <span className="rounded-md bg-white border border-zinc-200 px-1.5 py-0.5 font-mono text-[10px] text-zinc-500 shrink-0">
                     P{task.phaseNumber}
                   </span>
                 </Link>
               ))}
               {dueToday.length === 0 && upcoming.length === 0 && (
-                <p className="text-xs text-zinc-500 py-2">All current roadmap tasks are completed.</p>
+                <p className="text-xs text-zinc-500 py-2">All tasks completed.</p>
               )}
             </div>
           </div>
 
-          <div className="ff-card rounded-2xl p-5">
+          <div className="rounded-xl border border-zinc-200/80 bg-white p-5">
             <div className="flex items-center gap-2 mb-3">
-              <Target className="h-4 w-4 text-[#ff5a00]" />
-              <h2 className="text-base font-semibold text-zinc-900">Your Growth Goals</h2>
+              <Target className="h-4 w-4 text-zinc-400" />
+              <h2 className="text-sm font-semibold text-zinc-950">Goals</h2>
             </div>
             {startup?.goals && startup.goals.length > 0 ? (
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {startup.goals.map((g) => (
                   <span
                     key={g}
-                    className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-medium text-zinc-800"
+                    className="rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-700"
                   >
                     {g}
                   </span>
@@ -337,7 +331,7 @@ export default function DashboardOverviewPage() {
               </div>
             ) : (
               <p className="text-xs text-zinc-500">
-                Set your growth goals inside <Link href="/dashboard/startup" className="text-[#ff5a00] underline">My Startup</Link>.
+                Set goals in <Link href="/dashboard/startup" className="text-zinc-900 underline">My Startup</Link>.
               </p>
             )}
           </div>

@@ -15,29 +15,29 @@ export function UpgradePromptCard({
   const plan = PLAN_CONFIGS[requiredPlan];
 
   return (
-    <div className="ff-card-elevated rounded-3xl p-7 sm:p-10 text-center max-w-xl mx-auto my-8">
-      <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-zinc-900 text-white">
-        <Lock className="h-5 w-5 text-[#ff5a00]" />
+    <div className="rounded-2xl border border-zinc-200/80 bg-white p-7 sm:p-10 text-center max-w-md mx-auto my-10">
+      <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-zinc-100 text-zinc-900">
+        <Lock className="h-4 w-4" />
       </div>
-      <span className="inline-flex items-center gap-1 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#ff5a00]">
-        <Sparkles className="h-3 w-3" /> {plan.name} Feature (${plan.monthlyPrice}/mo)
+      <span className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-[11px] font-medium text-zinc-600">
+        <Sparkles className="h-3 w-3" /> {plan.name} · ${plan.monthlyPrice}/mo
       </span>
-      <h2 className="mt-3 text-2xl font-semibold tracking-tight text-zinc-900">{featureTitle}</h2>
-      <p className="mt-2 text-sm text-zinc-500 leading-relaxed">{description}</p>
+      <h2 className="mt-3 text-lg font-semibold tracking-tight text-zinc-950">{featureTitle}</h2>
+      <p className="mt-1.5 text-xs text-zinc-500 leading-relaxed">{description}</p>
 
-      <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+      <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-2.5">
         <Link
           href={`/dashboard/billing?highlight=${requiredPlan}`}
-          className="inline-flex items-center gap-2 rounded-full bg-zinc-900 px-6 py-2.5 text-sm font-medium text-white hover:bg-zinc-800 transition-colors"
+          className="inline-flex items-center gap-2 rounded-lg bg-zinc-950 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800 transition-colors"
         >
           Upgrade to {plan.name}
-          <ArrowRight className="h-4 w-4" />
+          <ArrowRight className="h-3.5 w-3.5" />
         </Link>
         <Link
           href="/dashboard"
-          className="rounded-full border border-zinc-200 px-5 py-2.5 text-sm text-zinc-700 hover:bg-zinc-50"
+          className="rounded-lg border border-zinc-200 px-4 py-2 text-xs text-zinc-600 hover:bg-zinc-50"
         >
-          Back to Overview
+          Back
         </Link>
       </div>
     </div>

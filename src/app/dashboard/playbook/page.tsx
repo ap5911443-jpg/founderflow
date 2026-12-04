@@ -41,7 +41,7 @@ export default function MarketingPlaybookPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20 text-zinc-500">
-        <Loader2 className="h-5 w-5 animate-spin mr-2 text-[#ff5a00]" /> Loading marketing playbooks...
+        <Loader2 className="h-4 w-4 animate-spin mr-2 text-zinc-900" /> Loading playbooks...
       </div>
     );
   }
@@ -50,8 +50,8 @@ export default function MarketingPlaybookPage() {
     return (
       <UpgradePromptCard
         requiredPlan="starter"
-        featureTitle="Marketing Playbooks Library"
-        description="Access 17 step-by-step marketing guides with copyable outreach templates, recommended tools, and common pitfalls to avoid."
+        featureTitle="Marketing Playbook"
+        description="Access step-by-step marketing guides, templates, and KPIs."
       />
     );
   }
@@ -71,12 +71,7 @@ export default function MarketingPlaybookPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">Marketing Playbook</h1>
-        <p className="text-xs text-zinc-500">
-          17 battle-tested acquisition channels with step-by-step execution, templates, and KPIs.
-        </p>
-      </div>
+      <h1 className="text-xl font-semibold tracking-tight text-zinc-950">Marketing Playbook</h1>
 
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
@@ -85,14 +80,14 @@ export default function MarketingPlaybookPage() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search marketing channels..."
-            className="w-full rounded-full border border-zinc-200 bg-white pl-10 pr-3.5 py-2 text-xs text-zinc-900"
+            placeholder="Search channels..."
+            className="w-full rounded-lg border border-zinc-200 bg-white pl-10 pr-3.5 py-2 text-xs text-zinc-900"
           />
         </div>
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="rounded-full border border-zinc-200 bg-white px-3.5 py-2 text-xs text-zinc-900"
+          className="rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-xs text-zinc-900"
         >
           <option value="all">All Categories</option>
           {categories.map((c) => <option key={c} value={c}>{c}</option>)}
@@ -105,31 +100,31 @@ export default function MarketingPlaybookPage() {
             key={guide.id}
             type="button"
             onClick={() => setSelected(guide)}
-            className="text-left ff-card rounded-2xl p-5 hover:border-zinc-400 transition-all flex flex-col justify-between gap-4 cursor-pointer"
+            className="text-left rounded-xl border border-zinc-200/80 bg-white p-5 hover:border-zinc-300 transition-all flex flex-col justify-between gap-4 cursor-pointer"
           >
             <div>
               <div className="flex items-center justify-between gap-2 mb-2.5">
-                <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-[10px] font-mono text-zinc-700">
+                <span className="rounded-md bg-zinc-100 px-2 py-0.5 text-[10px] font-mono text-zinc-600">
                   {guide.category}
                 </span>
                 {guide.tierRequired === 'pro' && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-zinc-900 px-2 py-0.5 text-[10px] font-semibold text-white">
-                    {guide.locked ? <Lock className="h-3 w-3 text-[#ff5a00]" /> : <Sparkles className="h-3 w-3 text-[#ff5a00]" />}
+                  <span className="inline-flex items-center gap-1 rounded-md bg-zinc-950 px-2 py-0.5 text-[10px] font-medium text-white">
+                    {guide.locked ? <Lock className="h-3 w-3" /> : <Sparkles className="h-3 w-3" />}
                     PRO
                   </span>
                 )}
               </div>
-              <h2 className="text-lg font-semibold text-zinc-900 flex items-center gap-2">
-                <BookOpen className="h-4 w-4 text-[#ff5a00]" />
+              <h2 className="text-base font-semibold text-zinc-950 flex items-center gap-2">
+                <BookOpen className="h-4 w-4 text-zinc-400" />
                 {guide.channelName}
               </h2>
-              <p className="mt-1.5 text-xs text-zinc-500 leading-relaxed line-clamp-3">
+              <p className="mt-1.5 text-xs text-zinc-500 leading-relaxed line-clamp-2">
                 {guide.overview}
               </p>
             </div>
-            <div className="pt-3 border-t border-zinc-200/70 flex items-center justify-between text-[11px] text-zinc-600">
-              <span>Est: {guide.estimatedCost}</span>
-              <span className="capitalize font-medium text-[#ff5a00]">{guide.difficulty}</span>
+            <div className="pt-3 border-t border-zinc-200/70 flex items-center justify-between text-[11px] text-zinc-500">
+              <span>{guide.estimatedCost}</span>
+              <span className="capitalize font-medium text-zinc-900">{guide.difficulty}</span>
             </div>
           </button>
         ))}
@@ -142,32 +137,32 @@ export default function MarketingPlaybookPage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white border border-zinc-200 shadow-2xl w-full max-w-3xl max-h-[88vh] overflow-y-auto rounded-3xl p-6 sm:p-8 space-y-5"
+            className="bg-white border border-zinc-200 shadow-2xl w-full max-w-3xl max-h-[88vh] overflow-y-auto rounded-2xl p-6 sm:p-8 space-y-5"
           >
             <div className="flex items-start justify-between gap-4 pb-4 border-b border-zinc-200/70">
               <div>
-                <span className="text-xs font-mono text-[#ff5a00]">{selected.category}</span>
-                <h2 className="mt-1 text-2xl font-semibold text-zinc-900">{selected.channelName}</h2>
+                <span className="text-xs font-mono text-zinc-500">{selected.category}</span>
+                <h2 className="mt-1 text-xl font-semibold text-zinc-950">{selected.channelName}</h2>
               </div>
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className="rounded-full border border-zinc-200 p-2 text-zinc-500 hover:text-zinc-900 cursor-pointer"
+                className="rounded-lg border border-zinc-200 p-2 text-zinc-500 hover:text-zinc-900 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {selected.locked ? (
-              <div className="rounded-2xl border border-orange-200 bg-orange-50 p-6 text-center space-y-3">
-                <Lock className="h-6 w-6 text-[#ff5a00] mx-auto" />
-                <h3 className="text-lg font-semibold text-zinc-900">Pro Playbook Guide</h3>
+              <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-6 text-center space-y-3">
+                <Lock className="h-5 w-5 text-zinc-900 mx-auto" />
+                <h3 className="text-base font-semibold text-zinc-950">Pro Guide</h3>
                 <p className="text-xs text-zinc-600 max-w-md mx-auto">
-                  {selected.overview} Upgrade to Pro ($14.99/mo) to unlock the full step-by-step process, swipe templates, examples, and common mistakes.
+                  {selected.overview} Upgrade to Pro to unlock this guide.
                 </p>
                 <Link
                   href="/dashboard/billing?highlight=pro"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-zinc-900 px-5 py-2 text-xs font-medium text-white"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-4 py-2 text-xs font-medium text-white"
                 >
                   Upgrade to Pro
                 </Link>
@@ -251,7 +246,7 @@ export default function MarketingPlaybookPage() {
                     <div className="font-semibold text-zinc-900 mb-1.5">Performance Metrics</div>
                     <div className="flex flex-wrap gap-1.5">
                       {selected.performanceMetrics.map((m) => (
-                        <span key={m} className="rounded-full bg-orange-50 border border-orange-200 px-2.5 py-0.5 text-[#ff5a00]">{m}</span>
+                        <span key={m} className="rounded-md bg-white border border-zinc-200 px-2 py-0.5 text-zinc-800">{m}</span>
                       ))}
                     </div>
                   </div>

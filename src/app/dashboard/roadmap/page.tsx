@@ -111,7 +111,7 @@ export default function RoadmapPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20 text-zinc-500">
-        <Loader2 className="h-5 w-5 animate-spin mr-2 text-[#ff5a00]" /> Loading 14-phase roadmap...
+        <Loader2 className="h-4 w-4 animate-spin mr-2 text-zinc-900" /> Loading roadmap...
       </div>
     );
   }
@@ -129,19 +129,14 @@ export default function RoadmapPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">Startup Roadmap</h1>
-          <p className="text-xs text-zinc-500">
-            14 chronological phases taking your SaaS from finished code to scalable revenue.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex rounded-full border border-zinc-200 bg-white p-1">
+        <h1 className="text-xl font-semibold tracking-tight text-zinc-950">Roadmap</h1>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex rounded-lg border border-zinc-200 bg-zinc-50 p-1">
             <button
               type="button"
               onClick={() => setView('timeline')}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium cursor-pointer ${
-                view === 'timeline' ? 'bg-zinc-900 text-white' : 'text-zinc-500 hover:text-zinc-900'
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium cursor-pointer transition-colors ${
+                view === 'timeline' ? 'bg-zinc-950 text-white' : 'text-zinc-500 hover:text-zinc-900'
               }`}
             >
               <List className="h-3.5 w-3.5" /> Timeline
@@ -149,8 +144,8 @@ export default function RoadmapPage() {
             <button
               type="button"
               onClick={() => setView('kanban')}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium cursor-pointer ${
-                view === 'kanban' ? 'bg-zinc-900 text-white' : 'text-zinc-500 hover:text-zinc-900'
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium cursor-pointer transition-colors ${
+                view === 'kanban' ? 'bg-zinc-950 text-white' : 'text-zinc-500 hover:text-zinc-900'
               }`}
             >
               <Kanban className="h-3.5 w-3.5" /> Kanban
@@ -159,9 +154,9 @@ export default function RoadmapPage() {
           <button
             type="button"
             onClick={() => setShowNewModal(true)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-3.5 py-2 text-xs font-medium text-white hover:bg-zinc-800 cursor-pointer"
           >
-            <Plus className="h-3.5 w-3.5 text-[#ff5a00]" /> Add Custom Task
+            <Plus className="h-3.5 w-3.5" /> Add Task
           </button>
         </div>
       </div>
@@ -180,14 +175,14 @@ export default function RoadmapPage() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search roadmap tasks..."
-            className="w-full rounded-full border border-zinc-200 bg-white pl-10 pr-4 py-2 text-xs text-zinc-900 placeholder:text-zinc-400"
+            placeholder="Search tasks..."
+            className="w-full rounded-lg border border-zinc-200 bg-white pl-10 pr-4 py-2 text-xs text-zinc-900 placeholder:text-zinc-400"
           />
         </div>
         <select
           value={selectedPhase}
           onChange={(e) => setSelectedPhase(e.target.value === 'all' ? 'all' : Number(e.target.value))}
-          className="rounded-full border border-zinc-200 bg-white px-4 py-2 text-xs text-zinc-900"
+          className="rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-xs text-zinc-900"
         >
           <option value="all">All 14 Phases</option>
           {phases.map((p) => (
@@ -221,8 +216,8 @@ export default function RoadmapPage() {
                         <p className="text-xs text-zinc-500">{phase.summary}</p>
                       </div>
                     </div>
-                    <div className="text-xs font-mono font-semibold text-[#ff5a00]">
-                      {doneCount}/{pTasks.length} completed
+                    <div className="text-xs font-mono font-medium text-zinc-600">
+                      {doneCount}/{pTasks.length}
                     </div>
                   </div>
 
@@ -299,7 +294,7 @@ export default function RoadmapPage() {
           {(
             [
               { key: 'not_started', label: 'Not Started', color: 'text-zinc-600' },
-              { key: 'in_progress', label: 'In Progress', color: 'text-[#ff5a00]' },
+              { key: 'in_progress', label: 'In Progress', color: 'text-zinc-950' },
               { key: 'completed', label: 'Completed', color: 'text-emerald-600' },
               { key: 'blocked', label: 'Blocked', color: 'text-rose-600' },
             ] as { key: TaskStatus; label: string; color: string }[]

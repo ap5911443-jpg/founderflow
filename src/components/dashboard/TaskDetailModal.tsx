@@ -44,11 +44,11 @@ export function TaskDetailModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-white border border-zinc-200 shadow-2xl w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-3xl p-6 sm:p-7"
+        className="bg-white border border-zinc-200 shadow-2xl w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-2xl p-6 sm:p-7"
       >
         <div className="flex items-start justify-between gap-4 pb-4 border-b border-zinc-200/70">
           <div>
-            <div className="flex items-center gap-2 text-xs text-[#ff5a00] font-mono">
+            <div className="flex items-center gap-2 text-xs text-zinc-500 font-mono">
               <span>Phase {task.phaseNumber}</span>
               {task.isOptional && (
                 <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] text-zinc-600">
@@ -81,21 +81,21 @@ export function TaskDetailModal({
           )}
 
           {task.whyItMatters && (
-            <div className="rounded-2xl border border-orange-200 bg-orange-50/70 p-3.5">
-              <div className="text-xs font-semibold text-[#ff5a00]">Why it matters</div>
-              <p className="mt-1 text-xs sm:text-sm text-zinc-700">{task.whyItMatters}</p>
+            <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3.5">
+              <div className="text-xs font-medium text-zinc-900">Why it matters</div>
+              <p className="mt-1 text-xs sm:text-sm text-zinc-600">{task.whyItMatters}</p>
             </div>
           )}
 
           {task.steps.length > 0 && (
             <div>
-              <div className="font-mono text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">
-                Step-by-step instructions
+              <div className="text-xs font-medium text-zinc-500 mb-2">
+                Steps
               </div>
               <ol className="space-y-1.5">
                 {task.steps.map((s, idx) => (
                   <li key={idx} className="flex items-start gap-2 text-xs sm:text-sm text-zinc-700">
-                    <span className="font-mono font-semibold text-[#ff5a00]">{idx + 1}.</span>
+                    <span className="font-mono font-semibold text-zinc-500">{idx + 1}.</span>
                     <span>{s}</span>
                   </li>
                 ))}

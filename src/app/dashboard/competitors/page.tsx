@@ -65,7 +65,7 @@ export default function CompetitorResearchPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20 text-zinc-500">
-        <Loader2 className="h-5 w-5 animate-spin mr-2 text-[#ff5a00]" /> Loading competitor research...
+        <Loader2 className="h-4 w-4 animate-spin mr-2 text-zinc-900" /> Loading competitors...
       </div>
     );
   }
@@ -74,8 +74,8 @@ export default function CompetitorResearchPage() {
     return (
       <UpgradePromptCard
         requiredPlan="pro"
-        featureTitle="Competitor Research & Comparison"
-        description="Track competitor pricing, positioning, strengths, weaknesses, and marketing channels side-by-side."
+        featureTitle="Competitor Research"
+        description="Track competitor pricing, positioning, strengths, and channels."
       />
     );
   }
@@ -83,32 +83,26 @@ export default function CompetitorResearchPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">Competitor Research</h1>
-          <p className="text-xs text-zinc-500">Benchmark pricing, positioning gaps, and acquisition channels.</p>
-        </div>
+        <h1 className="text-xl font-semibold tracking-tight text-zinc-950">Competitors</h1>
         <button
           type="button"
           onClick={() => setShowModal(true)}
-          className="inline-flex items-center gap-1.5 rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800 cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-3.5 py-2 text-xs font-medium text-white hover:bg-zinc-800 cursor-pointer"
         >
-          <Plus className="h-3.5 w-3.5 text-[#ff5a00]" /> Add Competitor
+          <Plus className="h-3.5 w-3.5" /> Add Competitor
         </button>
       </div>
 
       {competitors.length === 0 ? (
-        <div className="ff-card rounded-2xl p-10 text-center space-y-3">
-          <Swords className="h-8 w-8 text-[#ff5a00] mx-auto" />
-          <h2 className="text-lg font-semibold text-zinc-900">No competitors tracked yet</h2>
-          <p className="text-xs text-zinc-500 max-w-md mx-auto">
-            Add 3-5 alternatives in your category to compare pricing, strengths, weaknesses, and marketing channels.
-          </p>
-          <button type="button" onClick={() => setShowModal(true)} className="rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white cursor-pointer">
-            Add First Competitor
+        <div className="rounded-xl border border-zinc-200/80 bg-white p-10 text-center space-y-3">
+          <Swords className="h-6 w-6 text-zinc-400 mx-auto" />
+          <h2 className="text-sm font-semibold text-zinc-950">No competitors tracked</h2>
+          <button type="button" onClick={() => setShowModal(true)} className="rounded-lg bg-zinc-950 px-4 py-2 text-xs font-medium text-white cursor-pointer">
+            Add Competitor
           </button>
         </div>
       ) : (
-        <div className="ff-card rounded-2xl overflow-hidden">
+        <div className="rounded-xl border border-zinc-200/80 bg-white overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
@@ -117,7 +111,7 @@ export default function CompetitorResearchPage() {
                   <th className="py-3 px-4">Pricing</th>
                   <th className="py-3 px-4">Positioning</th>
                   <th className="py-3 px-4">Strengths</th>
-                  <th className="py-3 px-4">Weaknesses / Gaps</th>
+                  <th className="py-3 px-4">Weaknesses</th>
                   <th className="py-3 px-4">Channels</th>
                   <th className="py-3 px-4"></th>
                 </tr>
@@ -128,7 +122,7 @@ export default function CompetitorResearchPage() {
                     <td className="py-3.5 px-4">
                       <div className="font-semibold text-zinc-900">{c.name}</div>
                       {c.website && (
-                        <a href={c.website} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[11px] text-[#ff5a00] mt-0.5">
+                        <a href={c.website} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[11px] text-zinc-600 hover:text-zinc-950 mt-0.5">
                           Site <ExternalLink className="h-3 w-3" />
                         </a>
                       )}
@@ -136,7 +130,7 @@ export default function CompetitorResearchPage() {
                     <td className="py-3.5 px-4 text-emerald-700 font-medium">{c.pricing || '—'}</td>
                     <td className="py-3.5 px-4 text-zinc-600 max-w-xs">{c.positioning || '—'}</td>
                     <td className="py-3.5 px-4 text-zinc-600">{c.strengths.join(', ') || '—'}</td>
-                    <td className="py-3.5 px-4 text-[#ff5a00]">{c.weaknesses.join(', ') || '—'}</td>
+                    <td className="py-3.5 px-4 text-zinc-700">{c.weaknesses.join(', ') || '—'}</td>
                     <td className="py-3.5 px-4 text-zinc-700">{c.marketingChannels.join(', ') || '—'}</td>
                     <td className="py-3.5 px-4">
                       <button type="button" onClick={() => handleDelete(c.id)} className="text-zinc-400 hover:text-rose-600 cursor-pointer"><Trash2 className="h-4 w-4" /></button>

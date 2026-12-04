@@ -11,7 +11,7 @@ const LEAD_STATUSES: { key: LeadStatus; label: string; color: string }[] = [
   { key: 'lead', label: 'Lead', color: 'text-zinc-600' },
   { key: 'contacted', label: 'Contacted', color: 'text-sky-700' },
   { key: 'replied', label: 'Replied', color: 'text-zinc-900' },
-  { key: 'demo_booked', label: 'Demo Booked', color: 'text-[#ff5a00]' },
+  { key: 'demo_booked', label: 'Demo Booked', color: 'text-zinc-900' },
   { key: 'converted', label: 'Converted', color: 'text-emerald-700' },
   { key: 'lost', label: 'Lost', color: 'text-rose-600' },
 ];
@@ -98,7 +98,7 @@ export default function CustomerCrmPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20 text-zinc-500">
-        <Loader2 className="h-5 w-5 animate-spin mr-2 text-[#ff5a00]" /> Loading Customer CRM...
+        <Loader2 className="h-4 w-4 animate-spin mr-2 text-zinc-900" /> Loading CRM...
       </div>
     );
   }
@@ -107,8 +107,8 @@ export default function CustomerCrmPage() {
     return (
       <UpgradePromptCard
         requiredPlan="starter"
-        featureTitle="Customer Acquisition CRM"
-        description="Manage outreach contacts, follow-up reminders, booked demos, and converted customer revenue."
+        featureTitle="Customer CRM"
+        description="Track outreach leads, demos booked, and customer revenue."
       />
     );
   }
@@ -116,19 +116,19 @@ export default function CustomerCrmPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">Customer Acquisition CRM</h1>
-          <p className="text-xs text-zinc-500">
-            {limit ? `Starter plan: ${leads.length}/${limit} leads.` : 'Pro plan: Unlimited leads & revenue tracking.'}
-          </p>
+        <div className="flex items-center gap-3">
+          <h1 className="text-xl font-semibold tracking-tight text-zinc-950">Customer CRM</h1>
+          <span className="text-xs text-zinc-500 font-mono">
+            {limit ? `${leads.length}/${limit}` : `${leads.length}`}
+          </span>
         </div>
-        <div className="flex items-center gap-2.5">
-          <div className="inline-flex rounded-full border border-zinc-200 bg-white p-1">
+        <div className="flex items-center gap-2">
+          <div className="inline-flex rounded-lg border border-zinc-200 bg-zinc-50 p-1">
             <button
               type="button"
               onClick={() => setView('kanban')}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium cursor-pointer ${
-                view === 'kanban' ? 'bg-zinc-900 text-white' : 'text-zinc-500'
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium cursor-pointer ${
+                view === 'kanban' ? 'bg-zinc-950 text-white' : 'text-zinc-500 hover:text-zinc-900'
               }`}
             >
               <Kanban className="h-3.5 w-3.5" /> Pipeline
@@ -136,8 +136,8 @@ export default function CustomerCrmPage() {
             <button
               type="button"
               onClick={() => setView('table')}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium cursor-pointer ${
-                view === 'table' ? 'bg-zinc-900 text-white' : 'text-zinc-500'
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium cursor-pointer ${
+                view === 'table' ? 'bg-zinc-950 text-white' : 'text-zinc-500 hover:text-zinc-900'
               }`}
             >
               <Table2 className="h-3.5 w-3.5" /> Table
@@ -146,9 +146,9 @@ export default function CustomerCrmPage() {
           <button
             type="button"
             onClick={() => setShowModal(true)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-3.5 py-2 text-xs font-medium text-white hover:bg-zinc-800 cursor-pointer"
           >
-            <Plus className="h-3.5 w-3.5 text-[#ff5a00]" /> Add Lead
+            <Plus className="h-3.5 w-3.5" /> Add Lead
           </button>
         </div>
       </div>
@@ -163,18 +163,15 @@ export default function CustomerCrmPage() {
       )}
 
       {leads.length === 0 ? (
-        <div className="ff-card rounded-2xl p-10 text-center space-y-3">
-          <Users className="h-8 w-8 text-[#ff5a00] mx-auto" />
-          <h2 className="text-lg font-semibold text-zinc-900">Your CRM pipeline is ready</h2>
-          <p className="text-xs text-zinc-500 max-w-md mx-auto">
-            Add your first prospect from cold email, LinkedIn, Reddit, or beta invites to track outreach and conversions.
-          </p>
+        <div className="rounded-xl border border-zinc-200/80 bg-white p-10 text-center space-y-3">
+          <Users className="h-6 w-6 text-zinc-400 mx-auto" />
+          <h2 className="text-sm font-semibold text-zinc-950">No leads yet</h2>
           <button
             type="button"
             onClick={() => setShowModal(true)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-4 py-2 text-xs font-medium text-white cursor-pointer"
           >
-            <Plus className="h-3.5 w-3.5" /> Add First Lead
+            <Plus className="h-3.5 w-3.5" /> Add Lead
           </button>
         </div>
       ) : view === 'kanban' ? (
@@ -182,7 +179,7 @@ export default function CustomerCrmPage() {
           {LEAD_STATUSES.map((col) => {
             const colLeads = leads.filter((l) => l.status === col.key);
             return (
-              <div key={col.key} className="ff-card rounded-2xl p-3 space-y-2.5">
+              <div key={col.key} className="rounded-xl border border-zinc-200/80 bg-white p-3 space-y-2.5">
                 <div className="flex items-center justify-between">
                   <span className={`text-[11px] font-bold uppercase ${col.color}`}>{col.label}</span>
                   <span className="text-[10px] font-mono text-zinc-400">{colLeads.length}</span>
@@ -225,7 +222,7 @@ export default function CustomerCrmPage() {
           })}
         </div>
       ) : (
-        <div className="ff-card rounded-2xl overflow-hidden">
+        <div className="rounded-xl border border-zinc-200/80 bg-white overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
@@ -290,8 +287,8 @@ export default function CustomerCrmPage() {
             </div>
             <textarea rows={2} placeholder="Notes..." value={notes} onChange={(e) => setNotes(e.target.value)} className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900" />
             <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={() => setShowModal(false)} className="rounded-full border border-zinc-200 px-4 py-2 text-xs text-zinc-600">Cancel</button>
-              <button type="submit" className="rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white cursor-pointer">Save Lead</button>
+              <button type="button" onClick={() => setShowModal(false)} className="rounded-lg border border-zinc-200 px-3.5 py-2 text-xs text-zinc-600">Cancel</button>
+              <button type="submit" className="rounded-lg bg-zinc-950 px-3.5 py-2 text-xs font-medium text-white cursor-pointer">Save</button>
             </div>
           </form>
         </div>

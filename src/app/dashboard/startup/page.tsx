@@ -71,7 +71,7 @@ export default function MyStartupPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20 text-zinc-500">
-        <Loader2 className="h-5 w-5 animate-spin mr-2 text-[#ff5a00]" /> Loading startup profile...
+        <Loader2 className="h-4 w-4 animate-spin mr-2 text-zinc-900" /> Loading startup...
       </div>
     );
   }
@@ -79,13 +79,10 @@ export default function MyStartupPage() {
   return (
     <div className="max-w-3xl space-y-6">
       <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-900 text-white">
-          <Rocket className="h-5 w-5 text-[#ff5a00]" />
+        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-zinc-100 text-zinc-900">
+          <Rocket className="h-4 w-4" />
         </div>
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">My Startup</h1>
-          <p className="text-xs text-zinc-500">Manage your SaaS positioning, business stage, and growth goals.</p>
-        </div>
+        <h1 className="text-xl font-semibold tracking-tight text-zinc-950">My Startup</h1>
       </div>
 
       {error && (
@@ -99,7 +96,7 @@ export default function MyStartupPage() {
         </div>
       )}
 
-      <form onSubmit={handleSave} className="ff-card-elevated rounded-3xl p-6 sm:p-7 space-y-5">
+      <form onSubmit={handleSave} className="rounded-xl border border-zinc-200/80 bg-white p-6 space-y-5">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-medium text-zinc-700 mb-1.5">SaaS Name</label>
@@ -176,9 +173,9 @@ export default function MyStartupPage() {
                   key={g}
                   type="button"
                   onClick={() => toggleGoal(g)}
-                  className={`rounded-xl border px-3.5 py-2.5 text-left text-xs font-medium transition-all cursor-pointer ${
+                  className={`rounded-lg border px-3 py-2 text-left text-xs font-medium transition-all cursor-pointer ${
                     selected
-                      ? 'border-zinc-900 bg-zinc-900 text-white'
+                      ? 'border-zinc-950 bg-zinc-950 text-white'
                       : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50'
                   }`}
                 >
@@ -192,10 +189,10 @@ export default function MyStartupPage() {
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center gap-2 rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-zinc-800 cursor-pointer disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-lg bg-zinc-950 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800 cursor-pointer disabled:opacity-60"
         >
-          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-          Save Startup Profile
+          {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
+          Save
         </button>
       </form>
     </div>

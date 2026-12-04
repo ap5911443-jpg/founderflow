@@ -92,7 +92,7 @@ export default function MarketingExperimentsPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20 text-zinc-500">
-        <Loader2 className="h-5 w-5 animate-spin mr-2 text-[#ff5a00]" /> Loading experiments...
+        <Loader2 className="h-4 w-4 animate-spin mr-2 text-zinc-900" /> Loading experiments...
       </div>
     );
   }
@@ -101,8 +101,8 @@ export default function MarketingExperimentsPage() {
     return (
       <UpgradePromptCard
         requiredPlan="starter"
-        featureTitle="Marketing Experiment Tracker"
-        description="Form hypotheses, track budgets, visitors, signups, CAC, and lessons learned across every marketing channel."
+        featureTitle="Marketing Experiments"
+        description="Track channel hypotheses, budgets, signups, and CAC."
       />
     );
   }
@@ -116,18 +116,18 @@ export default function MarketingExperimentsPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">Marketing Experiments</h1>
-          <p className="text-xs text-zinc-500">
-            {limit ? `Starter plan: ${experiments.length}/${limit} experiments used.` : 'Pro plan: Unlimited experiments.'}
-          </p>
+        <div className="flex items-center gap-3">
+          <h1 className="text-xl font-semibold tracking-tight text-zinc-950">Experiments</h1>
+          <span className="text-xs text-zinc-500 font-mono">
+            {limit ? `${experiments.length}/${limit}` : `${experiments.length}`}
+          </span>
         </div>
         <button
           type="button"
           onClick={() => setShowModal(true)}
-          className="inline-flex items-center gap-1.5 rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800 cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-3.5 py-2 text-xs font-medium text-white hover:bg-zinc-800 cursor-pointer"
         >
-          <Plus className="h-3.5 w-3.5 text-[#ff5a00]" /> New Experiment
+          <Plus className="h-3.5 w-3.5" /> New Experiment
         </button>
       </div>
 
@@ -141,17 +141,17 @@ export default function MarketingExperimentsPage() {
       )}
 
       {experiments.length > 0 && (
-        <div className="ff-card rounded-2xl p-5">
-          <h2 className="text-sm font-semibold text-zinc-900 mb-4">Signups vs Paying Customers by Experiment</h2>
+        <div className="rounded-xl border border-zinc-200/80 bg-white p-5">
+          <h2 className="text-sm font-semibold text-zinc-950 mb-4">Signups vs Paid</h2>
           <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(24,24,27,0.08)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(24,24,27,0.06)" />
                 <XAxis dataKey="name" stroke="#71717a" fontSize={11} />
                 <YAxis stroke="#71717a" fontSize={11} />
-                <Tooltip contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #e4e4e7', borderRadius: '12px', fontSize: '12px', color: '#18181b' }} />
-                <Bar dataKey="signups" fill="#18181b" radius={[6, 6, 0, 0]} name="Signups" />
-                <Bar dataKey="paying" fill="#ff5a00" radius={[6, 6, 0, 0]} name="Paying Customers" />
+                <Tooltip contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #e4e4e7', borderRadius: '10px', fontSize: '12px', color: '#18181b' }} />
+                <Bar dataKey="signups" fill="#18181b" radius={[5, 5, 0, 0]} name="Signups" />
+                <Bar dataKey="paying" fill="#71717a" radius={[5, 5, 0, 0]} name="Paying Customers" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -159,18 +159,15 @@ export default function MarketingExperimentsPage() {
       )}
 
       {experiments.length === 0 ? (
-        <div className="ff-card rounded-2xl p-10 text-center space-y-3">
-          <FlaskConical className="h-8 w-8 text-[#ff5a00] mx-auto" />
-          <h2 className="text-lg font-semibold text-zinc-900">No marketing experiments logged yet</h2>
-          <p className="text-xs text-zinc-500 max-w-md mx-auto">
-            Start tracking your channel tests with hypotheses, spend, signups, and real CAC calculations.
-          </p>
+        <div className="rounded-xl border border-zinc-200/80 bg-white p-10 text-center space-y-3">
+          <FlaskConical className="h-6 w-6 text-zinc-400 mx-auto" />
+          <h2 className="text-sm font-semibold text-zinc-950">No experiments yet</h2>
           <button
             type="button"
             onClick={() => setShowModal(true)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-4 py-2 text-xs font-medium text-white cursor-pointer"
           >
-            <Plus className="h-3.5 w-3.5" /> Log First Experiment
+            <Plus className="h-3.5 w-3.5" /> New Experiment
           </button>
         </div>
       ) : (
@@ -179,7 +176,7 @@ export default function MarketingExperimentsPage() {
             const costPerSignup = ex.signups > 0 ? Math.round(ex.budgetCents / ex.signups) : 0;
             const cac = ex.payingCustomers > 0 ? Math.round(ex.budgetCents / ex.payingCustomers) : 0;
             return (
-              <div key={ex.id} className="ff-card rounded-2xl p-5 space-y-3">
+              <div key={ex.id} className="rounded-xl border border-zinc-200/80 bg-white p-5 space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-[10px] font-mono text-zinc-700">
@@ -230,9 +227,9 @@ export default function MarketingExperimentsPage() {
                     <div className="text-[10px] text-zinc-500">$/Signup</div>
                     <div className="text-xs font-semibold text-zinc-900">{formatCurrencyCents(costPerSignup)}</div>
                   </div>
-                  <div className="rounded-lg bg-orange-50 p-2">
-                    <div className="text-[10px] text-[#ff5a00]">CAC</div>
-                    <div className="text-xs font-semibold text-[#ff5a00]">{formatCurrencyCents(cac)}</div>
+                  <div className="rounded-lg bg-zinc-100 p-2">
+                    <div className="text-[10px] text-zinc-600">CAC</div>
+                    <div className="text-xs font-semibold text-zinc-950">{formatCurrencyCents(cac)}</div>
                   </div>
                 </div>
 

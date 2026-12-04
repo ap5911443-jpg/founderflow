@@ -63,7 +63,7 @@ export default function MasterChecklistPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20 text-zinc-500">
-        <Loader2 className="h-5 w-5 animate-spin mr-2 text-[#ff5a00]" /> Loading master checklist...
+        <Loader2 className="h-4 w-4 animate-spin mr-2 text-zinc-900" /> Loading checklist...
       </div>
     );
   }
@@ -73,7 +73,7 @@ export default function MasterChecklistPage() {
       <UpgradePromptCard
         featureTitle="Master Checklist"
         requiredPlan="starter"
-        description="Subscribe to Starter ($5.99/mo) or Pro ($14.99/mo) to view, filter, and complete your startup launch checklist tasks."
+        description="Subscribe to Starter or Pro to manage your launch checklist."
       />
     );
   }
@@ -81,12 +81,10 @@ export default function MasterChecklistPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">Master Checklist</h1>
-          <p className="text-xs text-zinc-500">
-            {completedCount} of {tasks.length} tasks completed across all phases.
-          </p>
-        </div>
+        <h1 className="text-xl font-semibold tracking-tight text-zinc-950">Checklist</h1>
+        <span className="text-xs text-zinc-500 font-mono">
+          {completedCount} / {tasks.length}
+        </span>
       </div>
 
       {error && (
@@ -103,13 +101,13 @@ export default function MasterChecklistPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search tasks..."
-            className="w-full rounded-full border border-zinc-200 bg-white pl-10 pr-3.5 py-2 text-xs text-zinc-900"
+            className="w-full rounded-lg border border-zinc-200 bg-white pl-10 pr-3.5 py-2 text-xs text-zinc-900"
           />
         </div>
         <select
           value={phaseFilter}
           onChange={(e) => setPhaseFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))}
-          className="rounded-full border border-zinc-200 bg-white px-3.5 py-2 text-xs text-zinc-900"
+          className="rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-xs text-zinc-900"
         >
           <option value="all">All Phases</option>
           {phases.map((p) => (
@@ -121,7 +119,7 @@ export default function MasterChecklistPage() {
         <select
           value={priorityFilter}
           onChange={(e) => setPriorityFilter(e.target.value)}
-          className="rounded-full border border-zinc-200 bg-white px-3.5 py-2 text-xs text-zinc-900"
+          className="rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-xs text-zinc-900"
         >
           <option value="all">All Priorities</option>
           <option value="critical">Critical</option>
@@ -132,7 +130,7 @@ export default function MasterChecklistPage() {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-full border border-zinc-200 bg-white px-3.5 py-2 text-xs text-zinc-900"
+          className="rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-xs text-zinc-900"
         >
           <option value="all">All Statuses</option>
           <option value="not_started">Not Started</option>
@@ -142,7 +140,7 @@ export default function MasterChecklistPage() {
         </select>
       </div>
 
-      <div className="ff-card rounded-2xl overflow-hidden">
+      <div className="rounded-xl border border-zinc-200/80 bg-white overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -173,7 +171,7 @@ export default function MasterChecklistPage() {
                       <button
                         type="button"
                         onClick={() => setActiveTask(task)}
-                        className={`text-left font-medium hover:text-[#ff5a00] cursor-pointer ${
+                        className={`text-left font-medium hover:text-zinc-950 hover:underline cursor-pointer ${
                           done ? 'line-through text-zinc-400' : 'text-zinc-900'
                         }`}
                       >

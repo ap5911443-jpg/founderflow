@@ -80,7 +80,7 @@ export default function AnalyticsPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20 text-zinc-500">
-        <Loader2 className="h-5 w-5 animate-spin mr-2 text-[#ff5a00]" /> Loading SaaS analytics...
+        <Loader2 className="h-4 w-4 animate-spin mr-2 text-zinc-900" /> Loading analytics...
       </div>
     );
   }
@@ -89,8 +89,8 @@ export default function AnalyticsPage() {
     return (
       <UpgradePromptCard
         requiredPlan="pro"
-        featureTitle="SaaS Analytics & Unit Economics"
-        description="Track MRR, ARR, active users, churn, CAC, LTV, conversion rate, and retention trends over time."
+        featureTitle="Analytics"
+        description="Track MRR, ARR, churn, CAC, LTV, and retention snapshots."
       />
     );
   }
@@ -105,40 +105,32 @@ export default function AnalyticsPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">SaaS Analytics</h1>
-          <p className="text-xs text-zinc-500">
-            Track verified metrics snapshots. Zero fabricated numbers — every chart reflects your recorded entries.
-          </p>
-        </div>
+        <h1 className="text-xl font-semibold tracking-tight text-zinc-950">Analytics</h1>
         <button
           type="button"
           onClick={() => setShowModal(true)}
-          className="inline-flex items-center gap-1.5 rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800 cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-3.5 py-2 text-xs font-medium text-white hover:bg-zinc-800 cursor-pointer"
         >
-          <Plus className="h-3.5 w-3.5 text-[#ff5a00]" /> Log Metrics Snapshot
+          <Plus className="h-3.5 w-3.5" /> Log Snapshot
         </button>
       </div>
 
       {latest && (
-        <div className="rounded-xl border border-zinc-200 bg-white px-4 py-2.5 flex items-center justify-between text-xs text-zinc-700">
+        <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 px-4 py-2.5 flex items-center justify-between text-xs text-zinc-600">
           <span className="inline-flex items-center gap-2">
-            <Info className="h-4 w-4 text-[#ff5a00]" />
+            <Info className="h-3.5 w-3.5 text-zinc-400" />
             Source: <strong className="text-zinc-900">{latest.sourceLabel}</strong>
           </span>
-          <span className="font-mono text-zinc-500">Last recorded: {formatDateShort(latest.recordedDate)}</span>
+          <span className="font-mono text-zinc-500">{formatDateShort(latest.recordedDate)}</span>
         </div>
       )}
 
       {!latest ? (
-        <div className="ff-card rounded-2xl p-10 text-center space-y-3">
-          <BarChart3 className="h-8 w-8 text-[#ff5a00] mx-auto" />
-          <h2 className="text-lg font-semibold text-zinc-900">No analytics snapshots recorded yet</h2>
-          <p className="text-xs text-zinc-500 max-w-md mx-auto">
-            Enter your current customers, MRR, signups, churn, CAC, and LTV from Stripe or your billing system to start tracking unit economics.
-          </p>
-          <button type="button" onClick={() => setShowModal(true)} className="rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white cursor-pointer">
-            Record First Snapshot
+        <div className="rounded-xl border border-zinc-200/80 bg-white p-10 text-center space-y-3">
+          <BarChart3 className="h-6 w-6 text-zinc-400 mx-auto" />
+          <h2 className="text-sm font-semibold text-zinc-950">No snapshots yet</h2>
+          <button type="button" onClick={() => setShowModal(true)} className="rounded-lg bg-zinc-950 px-4 py-2 text-xs font-medium text-white cursor-pointer">
+            Log Snapshot
           </button>
         </div>
       ) : (
@@ -156,35 +148,35 @@ export default function AnalyticsPage() {
               { label: 'Conversion Rate', value: `${latest.conversionRate}%` },
               { label: 'Retention Rate', value: `${latest.retentionRate}%` },
             ].map((kpi) => (
-              <div key={kpi.label} className="ff-card rounded-2xl p-4">
+              <div key={kpi.label} className="rounded-xl border border-zinc-200/80 bg-white p-4">
                 <div className="text-[11px] text-zinc-500">{kpi.label}</div>
-                <div className="mt-1.5 text-xl font-bold text-zinc-900">{kpi.value}</div>
+                <div className="mt-1.5 text-lg font-semibold text-zinc-950">{kpi.value}</div>
               </div>
             ))}
           </div>
 
-          <div className="ff-card rounded-2xl p-5">
-            <h2 className="text-sm font-semibold text-zinc-900 mb-4">MRR Progression ($)</h2>
+          <div className="rounded-xl border border-zinc-200/80 bg-white p-5">
+            <h2 className="text-sm font-semibold text-zinc-950 mb-4">MRR Progression ($)</h2>
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={chartSeries}>
                   <defs>
                     <linearGradient id="realMrrGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#ff5a00" stopOpacity={0.28} />
-                      <stop offset="95%" stopColor="#ff5a00" stopOpacity={0} />
+                      <stop offset="5%" stopColor="#18181b" stopOpacity={0.18} />
+                      <stop offset="95%" stopColor="#18181b" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(24,24,27,0.08)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(24,24,27,0.06)" />
                   <XAxis dataKey="date" stroke="#71717a" fontSize={11} />
                   <YAxis stroke="#71717a" fontSize={11} />
-                  <Tooltip contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #e4e4e7', borderRadius: '12px', fontSize: '12px', color: '#18181b' }} />
-                  <Area type="monotone" dataKey="mrr" stroke="#ff5a00" strokeWidth={2.5} fill="url(#realMrrGrad)" name="MRR ($)" />
+                  <Tooltip contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #e4e4e7', borderRadius: '10px', fontSize: '12px', color: '#18181b' }} />
+                  <Area type="monotone" dataKey="mrr" stroke="#18181b" strokeWidth={2} fill="url(#realMrrGrad)" name="MRR ($)" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
           </div>
 
-          <div className="ff-card rounded-2xl overflow-hidden">
+          <div className="rounded-xl border border-zinc-200/80 bg-white overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
@@ -206,7 +198,7 @@ export default function AnalyticsPage() {
                       <td className="py-3 px-4 text-zinc-700">{s.totalCustomers}</td>
                       <td className="py-3 px-4 font-mono font-semibold text-emerald-700">{formatCurrencyCents(s.mrrCents)}</td>
                       <td className="py-3 px-4 text-zinc-600">{s.churnRate}%</td>
-                      <td className="py-3 px-4 text-[#ff5a00] font-semibold">{s.retentionRate}%</td>
+                      <td className="py-3 px-4 text-zinc-900 font-semibold">{s.retentionRate}%</td>
                       <td className="py-3 px-4">
                         <button type="button" onClick={() => handleDelete(s.id)} className="text-zinc-400 hover:text-rose-600 cursor-pointer"><Trash2 className="h-4 w-4" /></button>
                       </td>
@@ -267,8 +259,8 @@ export default function AnalyticsPage() {
             </div>
             <textarea rows={2} placeholder="Optional notes..." value={notes} onChange={(e) => setNotes(e.target.value)} className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900" />
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setShowModal(false)} className="rounded-full border border-zinc-200 px-4 py-2 text-xs text-zinc-600">Cancel</button>
-              <button type="submit" className="rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white cursor-pointer">Save Snapshot</button>
+              <button type="button" onClick={() => setShowModal(false)} className="rounded-lg border border-zinc-200 px-3.5 py-2 text-xs text-zinc-600">Cancel</button>
+              <button type="submit" className="rounded-lg bg-zinc-950 px-3.5 py-2 text-xs font-medium text-white cursor-pointer">Save</button>
             </div>
           </form>
         </div>

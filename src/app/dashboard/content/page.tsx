@@ -90,7 +90,7 @@ export default function ContentCalendarPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20 text-zinc-500">
-        <Loader2 className="h-5 w-5 animate-spin mr-2 text-[#ff5a00]" /> Loading Content Calendar...
+        <Loader2 className="h-4 w-4 animate-spin mr-2 text-zinc-900" /> Loading content...
       </div>
     );
   }
@@ -100,7 +100,7 @@ export default function ContentCalendarPage() {
       <UpgradePromptCard
         requiredPlan="starter"
         featureTitle="Content Calendar"
-        description="Plan X threads, LinkedIn posts, Reddit breakdowns, YouTube walkthroughs, and blog articles across calendar, board, and table views."
+        description="Plan posts across X, LinkedIn, Reddit, YouTube, and your blog."
       />
     );
   }
@@ -108,30 +108,30 @@ export default function ContentCalendarPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">Content Calendar</h1>
-          <p className="text-xs text-zinc-500">
-            {limit ? `Starter plan: ${items.length}/${limit} content items.` : 'Pro plan: Unlimited content planning.'}
-          </p>
+        <div className="flex items-center gap-3">
+          <h1 className="text-xl font-semibold tracking-tight text-zinc-950">Content Calendar</h1>
+          <span className="text-xs text-zinc-500 font-mono">
+            {limit ? `${items.length}/${limit}` : `${items.length}`}
+          </span>
         </div>
-        <div className="flex items-center gap-2.5">
-          <div className="inline-flex rounded-full border border-zinc-200 bg-white p-1">
-            <button type="button" onClick={() => setView('calendar')} className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs cursor-pointer ${view === 'calendar' ? 'bg-zinc-900 text-white' : 'text-zinc-500'}`}>
+        <div className="flex items-center gap-2">
+          <div className="inline-flex rounded-lg border border-zinc-200 bg-zinc-50 p-1">
+            <button type="button" onClick={() => setView('calendar')} className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs cursor-pointer ${view === 'calendar' ? 'bg-zinc-950 text-white' : 'text-zinc-500 hover:text-zinc-900'}`}>
               <CalendarDays className="h-3.5 w-3.5" /> Calendar
             </button>
-            <button type="button" onClick={() => setView('board')} className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs cursor-pointer ${view === 'board' ? 'bg-zinc-900 text-white' : 'text-zinc-500'}`}>
+            <button type="button" onClick={() => setView('board')} className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs cursor-pointer ${view === 'board' ? 'bg-zinc-950 text-white' : 'text-zinc-500 hover:text-zinc-900'}`}>
               <Kanban className="h-3.5 w-3.5" /> Board
             </button>
-            <button type="button" onClick={() => setView('table')} className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs cursor-pointer ${view === 'table' ? 'bg-zinc-900 text-white' : 'text-zinc-500'}`}>
+            <button type="button" onClick={() => setView('table')} className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs cursor-pointer ${view === 'table' ? 'bg-zinc-950 text-white' : 'text-zinc-500 hover:text-zinc-900'}`}>
               <Table2 className="h-3.5 w-3.5" /> Table
             </button>
           </div>
           <button
             type="button"
             onClick={() => setShowModal(true)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-3.5 py-2 text-xs font-medium text-white hover:bg-zinc-800 cursor-pointer"
           >
-            <Plus className="h-3.5 w-3.5 text-[#ff5a00]" /> Add Content
+            <Plus className="h-3.5 w-3.5" /> Add Content
           </button>
         </div>
       </div>
@@ -144,14 +144,11 @@ export default function ContentCalendarPage() {
       )}
 
       {items.length === 0 ? (
-        <div className="ff-card rounded-2xl p-10 text-center space-y-3">
-          <CalendarDays className="h-8 w-8 text-[#ff5a00] mx-auto" />
-          <h2 className="text-lg font-semibold text-zinc-900">No content planned yet</h2>
-          <p className="text-xs text-zinc-500 max-w-md mx-auto">
-            Draft posts for X, LinkedIn, Reddit, Instagram, YouTube, or your blog and organize by publish date.
-          </p>
-          <button type="button" onClick={() => setShowModal(true)} className="rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white cursor-pointer">
-            Create First Draft
+        <div className="rounded-xl border border-zinc-200/80 bg-white p-10 text-center space-y-3">
+          <CalendarDays className="h-6 w-6 text-zinc-400 mx-auto" />
+          <h2 className="text-sm font-semibold text-zinc-950">No content planned</h2>
+          <button type="button" onClick={() => setShowModal(true)} className="rounded-lg bg-zinc-950 px-4 py-2 text-xs font-medium text-white cursor-pointer">
+            Add Content
           </button>
         </div>
       ) : view === 'board' ? (
@@ -159,16 +156,16 @@ export default function ContentCalendarPage() {
           {(['idea', 'draft', 'scheduled', 'published'] as ContentStatus[]).map((st) => {
             const col = items.filter((i) => i.status === st);
             return (
-              <div key={st} className="ff-card rounded-2xl p-4 space-y-3">
-                <div className="flex justify-between text-xs font-bold uppercase text-zinc-700">
+              <div key={st} className="rounded-xl border border-zinc-200/80 bg-white p-4 space-y-3">
+                <div className="flex justify-between text-xs font-semibold uppercase text-zinc-700">
                   <span>{st}</span>
                   <span className="text-zinc-400 font-mono">{col.length}</span>
                 </div>
                 <div className="space-y-2.5">
                   {col.map((c) => (
-                    <div key={c.id} className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-3 space-y-2">
+                    <div key={c.id} className="rounded-lg border border-zinc-200/80 bg-zinc-50/70 p-3 space-y-2">
                       <div className="flex items-start justify-between gap-2">
-                        <span className="rounded-full bg-zinc-900 px-2 py-0.5 text-[10px] uppercase font-mono text-white">{c.platform}</span>
+                        <span className="rounded-md bg-zinc-900 px-2 py-0.5 text-[10px] uppercase font-mono text-white">{c.platform}</span>
                         <button type="button" onClick={() => deleteItem(c.id)} className="text-zinc-400 hover:text-rose-600 cursor-pointer"><Trash2 className="h-3.5 w-3.5" /></button>
                       </div>
                       <div className="text-xs font-semibold text-zinc-900">{c.title}</div>
@@ -191,13 +188,13 @@ export default function ContentCalendarPage() {
           })}
         </div>
       ) : view === 'calendar' ? (
-        <div className="ff-card rounded-2xl p-5 space-y-3">
-          <h2 className="text-sm font-semibold text-zinc-900">Chronological Publish Schedule</h2>
+        <div className="rounded-xl border border-zinc-200/80 bg-white p-5 space-y-3">
+          <h2 className="text-sm font-semibold text-zinc-950">Publish Schedule</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {items.map((c) => (
-              <div key={c.id} className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-4 space-y-2">
+              <div key={c.id} className="rounded-lg border border-zinc-200/80 bg-zinc-50/70 p-4 space-y-2">
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-mono text-[#ff5a00]">{c.publishDate ? formatDateShort(c.publishDate) : 'Unscheduled'}</span>
+                  <span className="font-mono text-zinc-600">{c.publishDate ? formatDateShort(c.publishDate) : 'Unscheduled'}</span>
                   <span className="uppercase font-mono text-zinc-700">{c.platform}</span>
                 </div>
                 <div className="text-sm font-semibold text-zinc-900">{c.title}</div>
@@ -207,7 +204,7 @@ export default function ContentCalendarPage() {
           </div>
         </div>
       ) : (
-        <div className="ff-card rounded-2xl overflow-hidden">
+        <div className="rounded-xl border border-zinc-200/80 bg-white overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
@@ -224,7 +221,7 @@ export default function ContentCalendarPage() {
                 {items.map((c) => (
                   <tr key={c.id}>
                     <td className="py-3 px-4 font-semibold text-zinc-900">{c.title}</td>
-                    <td className="py-3 px-4 uppercase font-mono text-[#ff5a00]">{c.platform}</td>
+                    <td className="py-3 px-4 uppercase font-mono text-zinc-700">{c.platform}</td>
                     <td className="py-3 px-4 text-zinc-600">{c.format}</td>
                     <td className="py-3 px-4 font-mono text-zinc-500">{formatDateShort(c.publishDate)}</td>
                     <td className="py-3 px-4 capitalize text-zinc-600">{c.status}</td>
@@ -256,8 +253,8 @@ export default function ContentCalendarPage() {
             </div>
             <textarea rows={4} placeholder="Write draft copy..." value={draft} onChange={(e) => setDraft(e.target.value)} className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900" />
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setShowModal(false)} className="rounded-full border border-zinc-200 px-4 py-2 text-xs text-zinc-600">Cancel</button>
-              <button type="submit" className="rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white cursor-pointer">Save Content</button>
+              <button type="button" onClick={() => setShowModal(false)} className="rounded-lg border border-zinc-200 px-3.5 py-2 text-xs text-zinc-600">Cancel</button>
+              <button type="submit" className="rounded-lg bg-zinc-950 px-3.5 py-2 text-xs font-medium text-white cursor-pointer">Save</button>
             </div>
           </form>
         </div>

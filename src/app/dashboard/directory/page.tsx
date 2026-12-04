@@ -74,7 +74,7 @@ export default function LaunchDirectoryPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20 text-zinc-500">
-        <Loader2 className="h-5 w-5 animate-spin mr-2 text-[#ff5a00]" /> Loading launch directory...
+        <Loader2 className="h-4 w-4 animate-spin mr-2 text-zinc-900" /> Loading directory...
       </div>
     );
   }
@@ -83,8 +83,8 @@ export default function LaunchDirectoryPage() {
     return (
       <UpgradePromptCard
         requiredPlan="starter"
-        featureTitle="Launch Directory & Submission Tracker"
-        description="Search 15+ SaaS launch platforms, bookmark favorites, log submission status, and keep notes on every launch."
+        featureTitle="Launch Directory"
+        description="Browse SaaS launch platforms, bookmark favorites, and track submissions."
       />
     );
   }
@@ -107,18 +107,9 @@ export default function LaunchDirectoryPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">Launch Directory</h1>
-        <p className="text-xs text-zinc-500">
-          Curated directory of SaaS launch platforms. Track favorites, personal notes, and submission history.
-        </p>
-      </div>
-
-      <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 flex items-start gap-2.5 text-xs text-amber-900">
-        <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
-        <span>
-          <strong>Policy notice:</strong> External platform submission fees, queues, and eligibility rules change frequently. Always verify current guidelines directly on the destination website before submitting.
-        </span>
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-xl font-semibold tracking-tight text-zinc-950">Launch Directory</h1>
+        <span className="text-xs text-zinc-500">Verify rules directly on target site before submitting.</span>
       </div>
 
       {errorMsg && (
@@ -135,13 +126,13 @@ export default function LaunchDirectoryPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search platforms..."
-            className="w-full rounded-full border border-zinc-200 bg-white pl-10 pr-3.5 py-2 text-xs text-zinc-900"
+            className="w-full rounded-lg border border-zinc-200 bg-white pl-10 pr-3.5 py-2 text-xs text-zinc-900"
           />
         </div>
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="rounded-full border border-zinc-200 bg-white px-3.5 py-2 text-xs text-zinc-900"
+          className="rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-xs text-zinc-900"
         >
           <option value="all">All Categories</option>
           {categories.map((c) => <option key={c} value={c}>{c}</option>)}
@@ -149,9 +140,9 @@ export default function LaunchDirectoryPage() {
         <select
           value={pricingFilter}
           onChange={(e) => setPricingFilter(e.target.value)}
-          className="rounded-full border border-zinc-200 bg-white px-3.5 py-2 text-xs text-zinc-900"
+          className="rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-xs text-zinc-900"
         >
-          <option value="all">All Pricing Types</option>
+          <option value="all">All Pricing</option>
           <option value="free">Free</option>
           <option value="freemium">Freemium</option>
           <option value="paid">Paid</option>
@@ -159,14 +150,14 @@ export default function LaunchDirectoryPage() {
         <button
           type="button"
           onClick={() => setFavoritesOnly((v) => !v)}
-          className={`inline-flex items-center justify-center gap-2 rounded-full border px-3 py-2 text-xs font-medium cursor-pointer ${
+          className={`inline-flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium cursor-pointer ${
             favoritesOnly
-              ? 'border-amber-300 bg-amber-50 text-amber-800'
-              : 'border-zinc-200 bg-white text-zinc-700'
+              ? 'border-zinc-950 bg-zinc-950 text-white'
+              : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50'
           }`}
         >
-          <Star className={`h-3.5 w-3.5 ${favoritesOnly ? 'fill-amber-400 text-amber-500' : ''}`} />
-          Favorites Only
+          <Star className={`h-3.5 w-3.5 ${favoritesOnly ? 'fill-white text-white' : ''}`} />
+          Favorites
         </button>
       </div>
 
@@ -177,15 +168,15 @@ export default function LaunchDirectoryPage() {
           const isFav = Boolean(sub?.isFavorite);
 
           return (
-            <div key={platform.id} className="ff-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div key={platform.id} className="rounded-xl border border-zinc-200/80 bg-white p-5 flex flex-col justify-between gap-4">
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-100 border border-zinc-200/70">
-                      <PlatformBadgeIcon logoKey={platform.logoKey} className="h-5 w-5" />
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-zinc-100 border border-zinc-200/70">
+                      <PlatformBadgeIcon logoKey={platform.logoKey} className="h-4 w-4" />
                     </div>
                     <div>
-                      <h2 className="text-base font-semibold text-zinc-900">{platform.name}</h2>
+                      <h2 className="text-sm font-semibold text-zinc-950">{platform.name}</h2>
                       <div className="text-[11px] text-zinc-500">{platform.category}</div>
                     </div>
                   </div>
@@ -193,24 +184,24 @@ export default function LaunchDirectoryPage() {
                     type="button"
                     aria-label="Favorite platform"
                     onClick={() => saveSubmission(platform.id, { isFavorite: !isFav })}
-                    className="rounded-lg p-1.5 text-zinc-400 hover:text-amber-500 cursor-pointer"
+                    className="rounded-lg p-1.5 text-zinc-400 hover:text-zinc-900 cursor-pointer"
                   >
-                    <Star className={`h-4 w-4 ${isFav ? 'fill-amber-400 text-amber-500' : ''}`} />
+                    <Star className={`h-4 w-4 ${isFav ? 'fill-zinc-900 text-zinc-900' : ''}`} />
                   </button>
                 </div>
 
                 <p className="text-xs text-zinc-600 leading-relaxed">{platform.description}</p>
 
-                <div className="flex flex-wrap gap-2 text-[10px] font-mono">
-                  <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 capitalize text-zinc-800">
+                <div className="flex flex-wrap gap-1.5 text-[10px] font-mono">
+                  <span className="rounded-md bg-zinc-100 px-2 py-0.5 capitalize text-zinc-800">
                     {platform.pricingType}
                   </span>
-                  <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 capitalize text-zinc-600">
-                    Difficulty: {platform.difficulty}
+                  <span className="rounded-md bg-zinc-100 px-2 py-0.5 capitalize text-zinc-600">
+                    {platform.difficulty}
                   </span>
                   {!platform.isVerifiedPolicy && (
-                    <span className="rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-amber-800">
-                      Unverified Policy
+                    <span className="rounded-md bg-zinc-100 px-2 py-0.5 text-zinc-500">
+                      Check Policy
                     </span>
                   )}
                 </div>
@@ -258,9 +249,9 @@ export default function LaunchDirectoryPage() {
                     href={platform.submissionUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 font-medium text-[#ff5a00] hover:underline"
+                    className="inline-flex items-center gap-1 font-medium text-zinc-900 hover:underline"
                   >
-                    Open Submit Page <ExternalLink className="h-3 w-3" />
+                    Submit <ExternalLink className="h-3 w-3" />
                   </a>
                 </div>
               </div>
