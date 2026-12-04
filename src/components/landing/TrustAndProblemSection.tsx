@@ -1,6 +1,7 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Compass, Layers, Target, Users } from 'lucide-react';
 import { ScrollReveal, SpotlightCard } from '@/components/motion/MotionPrimitives';
 import { PlatformBadgeIcon } from '@/components/ui/PlatformIcons';
@@ -20,6 +21,326 @@ const PLATFORM_STRIP = [
   { name: 'Indie Hackers', key: 'indie-hackers' },
 ];
 
+function LaunchCompassAnimation() {
+  const reduced = useReducedMotion();
+  const [activeBar, setActiveBar] = useState(1);
+
+  useEffect(() => {
+    if (reduced) return;
+    const timer = window.setInterval(() => {
+      setActiveBar((prev) => (prev + 1) % 3);
+    }, 1250);
+    return () => window.clearInterval(timer);
+  }, [reduced]);
+
+  const bars = [
+    { y: 18, width: 88, labelWidth: 46 },
+    { y: 36, width: 68, labelWidth: 38 },
+    { y: 54, width: 76, labelWidth: 42 },
+  ];
+
+  return (
+    <svg viewBox="0 0 180 84" className="w-full h-20" aria-hidden="true">
+      {/* Rotating dashed compass dial */}
+      <motion.circle
+        cx="38"
+        cy="42"
+        r="21"
+        fill="#fafafa"
+        stroke="#d4d4d8"
+        strokeWidth="1.5"
+        strokeDasharray="3 3"
+        style={{ transformOrigin: '38px 42px' }}
+        animate={reduced ? undefined : { rotate: 360 }}
+        transition={{ duration: 16, repeat: Infinity, ease: 'linear' }}
+      />
+      <circle cx="38" cy="42" r="2.5" fill="#18181b" />
+
+      {/* Sweeping compass needle */}
+      <motion.g
+        style={{ transformOrigin: '38px 42px' }}
+        animate={
+          reduced
+            ? undefined
+            : { rotate: [-35, 32, 85, -18, 60, -35] }
+        }
+        transition={{ duration: 3.75, repeat: Infinity, ease: 'easeInOut' }}
+      >
+        <path d="M38 26 L43 42 L38 58 L33 42 Z" fill="#ff5a00" />
+        <path d="M38 42 L43 42 L38 58 L33 42 Z" fill="#18181b" opacity="0.22" />
+      </motion.g>
+
+      {/* Scanning directory rows */}
+      {bars.map((bar, idx) => {
+        const isActive = activeBar === idx;
+        return (
+          <g key={bar.y}>
+            <motion.rect
+              x="76"
+              y={bar.y}
+              width={bar.width}
+              height="12"
+              rx="4"
+              animate={{
+                fill: isActive ? '#fff7ed' : '#f4f4f5',
+                stroke: isActive ? '#fb923c' : '#e4e4e7',
+              }}
+              transition={{ duration: 0.28 }}
+            />
+            <motion.rect
+              x="82"
+              y={bar.y + 4.5}
+              width={bar.labelWidth}
+              height="3"
+              rx="1.5"
+              animate={{
+                fill: isActive ? '#ff5a00' : '#d4d4d8',
+              }}
+              transition={{ duration: 0.28 }}
+            />
+            {isActive && !reduced && (
+              <motion.circle
+                cx={76 + bar.width - 7}
+                cy={bar.y + 6}
+                r="2.2"
+                fill="#ff5a00"
+                initial={{ scale: 0.6, opacity: 0.4 }}
+                animate={{ scale: [0.85, 1.25, 0.85], opacity: [0.6, 1, 0.6] }}
+                transition={{ duration: 1.1, repeat: Infinity }}
+              />
+            )}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+function AcquisitionFunnelAnimation() {
+  const reduced = useReducedMotion();
+
+  const incomingDots = [
+    { startX: 54, color: '#18181b', delay: 0 },
+    { startX: 90, color: '#ff5a00', delay: 0.85 },
+    { startX: 126, color: '#71717a', delay: 1.7 },
+  ];
+
+  return (
+    <svg viewBox="0 0 180 84" className="w-full h-20" aria-hidden="true">
+      {/* Funnel body */}
+      <path
+        d="M26 20 L154 20 L112 50 L112 72 L68 72 L68 50 Z"
+        fill="#fafafa"
+        stroke="#d4d4d8"
+        strokeWidth="1.5"
+      />
+      <line x1="68" y1="50" x2="112" y2="50" stroke="#e4e4e7" strokeWidth="1" strokeDasharray="3 2" />
+
+      {reduced ? (
+        <>
+          <circle cx="54" cy="12" r="4.5" fill="#18181b" />
+          <circle cx="90" cy="12" r="4.5" fill="#ff5a00" />
+          <circle cx="126" cy="12" r="4.5" fill="#71717a" />
+          <circle cx="90" cy="61" r="5" fill="#10b981" />
+        </>
+      ) : (
+        <>
+          {/* Incoming leads falling into the funnel */}
+          {incomingDots.map((dot, idx) => (
+            <motion.circle
+              key={idx}
+              r="4.2"
+              fill={dot.color}
+              initial={{ cx: dot.startX, cy: 10, opacity: 0, scale: 0.7 }}
+              animate={{
+                cx: [dot.startX, (dot.startX + 90) / 2, 90, 90],
+                cy: [9, 26, 44, 48],
+                opacity: [0, 1, 1, 0],
+                scale: [0.75, 1, 0.85, 0.5],
+              }}
+              transition={{
+                duration: 2.55,
+                delay: dot.delay,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
+            />
+          ))}
+
+          {/* Converting green customer pulse inside & out of the funnel neck */}
+          <motion.circle
+            cx="90"
+            cy="61"
+            r="6"
+            fill="none"
+            stroke="#10b981"
+            strokeWidth="1.5"
+            animate={{ r: [4.5, 11], opacity: [0.7, 0] }}
+            transition={{ duration: 1.4, repeat: Infinity, ease: 'easeOut' }}
+          />
+          <motion.circle
+            cx="90"
+            r="4.8"
+            fill="#10b981"
+            animate={{
+              cy: [55, 61, 71, 55],
+              scale: [0.8, 1.12, 0.85, 0.8],
+              opacity: [0.65, 1, 0.25, 0.65],
+            }}
+            transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+          />
+        </>
+      )}
+    </svg>
+  );
+}
+
+function ChannelSwitcherAnimation() {
+  const reduced = useReducedMotion();
+  const [activeIndex, setActiveIndex] = useState(1);
+
+  useEffect(() => {
+    if (reduced) return;
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % 3);
+    }, 1300);
+    return () => window.clearInterval(timer);
+  }, [reduced]);
+
+  const slots = [
+    { x: 20, label: 'SEO' },
+    { x: 69, label: 'PH' },
+    { x: 118, label: 'ADS' },
+  ];
+
+  return (
+    <svg viewBox="0 0 180 84" className="w-full h-20" aria-hidden="true">
+      {slots.map((slot, idx) => {
+        const isActive = activeIndex === idx;
+        return (
+          <g key={slot.label}>
+            <motion.rect
+              x={slot.x}
+              width="42"
+              rx="7"
+              animate={{
+                y: isActive ? 11 : 20,
+                height: isActive ? 62 : 46,
+                fill: isActive ? '#18181b' : '#fafafa',
+                stroke: isActive ? '#18181b' : '#e4e4e7',
+              }}
+              transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+            />
+            {isActive && !reduced && (
+              <motion.circle
+                cx={slot.x + 21}
+                cy="42"
+                r="7"
+                fill="none"
+                stroke="#ff5a00"
+                strokeWidth="1.5"
+                animate={{ r: [7, 13], opacity: [0.7, 0] }}
+                transition={{ duration: 1.1, repeat: Infinity, ease: 'easeOut' }}
+              />
+            )}
+            <motion.circle
+              cx={slot.x + 21}
+              cy="42"
+              animate={{
+                r: isActive ? 6.5 : 3.5,
+                fill: isActive ? '#ff5a00' : '#d4d4d8',
+              }}
+              transition={{ type: 'spring', stiffness: 340, damping: 22 }}
+            />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+function FocusPathAnimation() {
+  const reduced = useReducedMotion();
+  const pathD = 'M24 64 C58 64 58 24 92 24 C126 24 126 48 156 20';
+
+  return (
+    <svg viewBox="0 0 180 84" className="w-full h-20" aria-hidden="true">
+      {/* Subtle dashed guide track */}
+      <path
+        d={pathD}
+        fill="none"
+        stroke="#e4e4e7"
+        strokeWidth="2"
+        strokeDasharray="3 3"
+        strokeLinecap="round"
+      />
+
+      {/* Animated progress stroke */}
+      <motion.path
+        d={pathD}
+        fill="none"
+        stroke="#18181b"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        initial={reduced ? { pathLength: 1 } : { pathLength: 0 }}
+        animate={reduced ? { pathLength: 1 } : { pathLength: [0, 1, 1] }}
+        transition={
+          reduced
+            ? undefined
+            : { duration: 3.4, times: [0, 0.78, 1], repeat: Infinity, ease: 'easeInOut' }
+        }
+      />
+
+      {/* Milestone 1 */}
+      <circle cx="24" cy="64" r="4.5" fill="#71717a" />
+
+      {/* Milestone 2 pulse + dot */}
+      {!reduced && (
+        <motion.circle
+          cx="92"
+          cy="24"
+          r="5"
+          fill="none"
+          stroke="#ff5a00"
+          strokeWidth="1.5"
+          animate={{ r: [4.5, 10], opacity: [0, 0.85, 0] }}
+          transition={{ duration: 3.4, times: [0.3, 0.45, 0.68], repeat: Infinity }}
+        />
+      )}
+      <circle cx="92" cy="24" r="4.5" fill="#ff5a00" />
+
+      {/* Milestone 3 pulse + dot */}
+      {!reduced && (
+        <motion.circle
+          cx="156"
+          cy="20"
+          r="5.5"
+          fill="none"
+          stroke="#10b981"
+          strokeWidth="1.5"
+          animate={{ r: [5.5, 12], opacity: [0, 0.9, 0] }}
+          transition={{ duration: 3.4, times: [0.68, 0.82, 0.98], repeat: Infinity }}
+        />
+      )}
+      <circle cx="156" cy="20" r="5.5" fill="#10b981" />
+
+      {/* Traveling momentum spark along the exact curve */}
+      {!reduced && (
+        <circle r="3.4" fill="#ff5a00" stroke="#ffffff" strokeWidth="1.2">
+          <animateMotion
+            dur="3.4s"
+            repeatCount="indefinite"
+            keyPoints="0;1;1"
+            keyTimes="0;0.78;1"
+            calcMode="linear"
+            path={pathD}
+          />
+        </circle>
+      )}
+    </svg>
+  );
+}
+
 const PROBLEMS = [
   {
     number: '01',
@@ -27,15 +348,7 @@ const PROBLEMS = [
     description:
       'Dozens of directories exist, each with different formats, timings, and rules. Launching blindly wastes weeks of momentum.',
     icon: Compass,
-    illustration: (
-      <svg viewBox="0 0 180 84" className="w-full h-20" aria-hidden="true">
-        <circle cx="38" cy="42" r="21" fill="#fafafa" stroke="#d4d4d8" strokeWidth="1.5" strokeDasharray="3 3" />
-        <path d="M38 26 L43 42 L38 58 L33 42 Z" fill="#ff5a00" />
-        <rect x="76" y="18" width="88" height="12" rx="4" fill="#f4f4f5" stroke="#e4e4e7" />
-        <rect x="76" y="36" width="68" height="12" rx="4" fill="#fff7ed" stroke="#fed7aa" />
-        <rect x="76" y="54" width="76" height="12" rx="4" fill="#f4f4f5" stroke="#e4e4e7" />
-      </svg>
-    ),
+    illustration: <LaunchCompassAnimation />,
   },
   {
     number: '02',
@@ -43,15 +356,7 @@ const PROBLEMS = [
     description:
       'Friends and social likes feel nice, but turning strangers into paying SaaS subscribers requires a structured acquisition loop.',
     icon: Users,
-    illustration: (
-      <svg viewBox="0 0 180 84" className="w-full h-20" aria-hidden="true">
-        <path d="M26 20 L154 20 L112 50 L112 72 L68 72 L68 50 Z" fill="#fafafa" stroke="#d4d4d8" strokeWidth="1.5" />
-        <circle cx="54" cy="12" r="4.5" fill="#18181b" />
-        <circle cx="90" cy="12" r="4.5" fill="#ff5a00" />
-        <circle cx="126" cy="12" r="4.5" fill="#71717a" />
-        <circle cx="90" cy="61" r="5" fill="#10b981" />
-      </svg>
-    ),
+    illustration: <AcquisitionFunnelAnimation />,
   },
   {
     number: '03',
@@ -59,14 +364,7 @@ const PROBLEMS = [
     description:
       'SEO, Product Hunt, Reddit, Cold Email, Paid Ads — trying everything at once burns runway before anything gains traction.',
     icon: Layers,
-    illustration: (
-      <svg viewBox="0 0 180 84" className="w-full h-20" aria-hidden="true">
-        <rect x="20" y="18" width="42" height="50" rx="7" fill="#fafafa" stroke="#e4e4e7" />
-        <rect x="69" y="12" width="42" height="62" rx="7" fill="#18181b" />
-        <rect x="118" y="22" width="42" height="44" rx="7" fill="#fafafa" stroke="#e4e4e7" />
-        <circle cx="90" cy="42" r="7" fill="#ff5a00" />
-      </svg>
-    ),
+    illustration: <ChannelSwitcherAnimation />,
   },
   {
     number: '04',
@@ -74,14 +372,7 @@ const PROBLEMS = [
     description:
       'Without a chronological order of operations, founders jump to paid ads before fixing onboarding or positioning.',
     icon: Target,
-    illustration: (
-      <svg viewBox="0 0 180 84" className="w-full h-20" aria-hidden="true">
-        <path d="M24 64 C58 64 58 24 92 24 C126 24 126 48 156 20" fill="none" stroke="#18181b" strokeWidth="2.2" strokeLinecap="round" />
-        <circle cx="24" cy="64" r="4.5" fill="#71717a" />
-        <circle cx="92" cy="24" r="4.5" fill="#ff5a00" />
-        <circle cx="156" cy="20" r="5.5" fill="#10b981" />
-      </svg>
-    ),
+    illustration: <FocusPathAnimation />,
   },
 ];
 
