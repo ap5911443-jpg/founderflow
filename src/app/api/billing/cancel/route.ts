@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { AuthError, requireAuthContext } from '@/lib/auth/session';
+import { captureServerEvent } from '@/lib/analytics/posthog-server';
+import { logStructured } from '@/lib/logging/logger';
 import {
   getUserSubscription,
   recordBillingEvent,
@@ -8,13 +11,49 @@ import {
 import { getPolarClient } from '@/lib/polar/polar-service';
 import { getStripeClient } from '@/lib/stripe/stripe-service';
 
-export async function POST() {
+const cancelBodySchema = z
+  .object({
+    reason: z.string().trim().max(120).optional(),
+    feedback: z.string().trim().max(1000).optional(),
+  })
+  .optional();
+
+export async function POST(req: Request) {
   try {
     const ctx = await requireAuthContext();
+    let cancelReason = '';
+    let cancelFeedback = '';
+    try {
+      const raw = await req.json();
+      const parsed = cancelBodySchema.safeParse(raw);
+      if (parsed.success && parsed.data) {
+        cancelReason = parsed.data.reason || '';
+        cancelFeedback = parsed.data.feedback || '';
+      }
+    } catch {
+      // Optional JSON body
+    }
+
     const sub = await getUserSubscription(ctx.userId);
     if (!sub || sub.plan === 'free' || sub.status === 'inactive') {
       return NextResponse.json({ error: 'No active subscription to cancel.' }, { status: 400 });
     }
+
+    logStructured('info', 'billing.cancel_requested', {
+      userId: ctx.userId,
+      plan: sub.plan,
+      reason: cancelReason || 'unspecified',
+    });
+
+    await captureServerEvent({
+      distinctId: ctx.userId,
+      event: 'subscription_canceled',
+      properties: {
+        plan: sub.plan,
+        reason: cancelReason || 'unspecified',
+        has_feedback: Boolean(cancelFeedback),
+      },
+    });
 
     const polar = getPolarClient();
     if (polar && sub.polarSubscriptionId) {

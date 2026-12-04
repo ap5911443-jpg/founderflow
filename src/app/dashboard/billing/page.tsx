@@ -23,6 +23,9 @@ export default function BillingPage() {
   const [interval, setInterval] = useState<BillingInterval>('month');
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const [showCancelModal, setShowCancelModal] = useState(false);
+  const [cancelReason, setCancelReason] = useState('Too expensive for current stage');
+  const [cancelFeedback, setCancelFeedback] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
@@ -105,12 +108,21 @@ export default function BillingPage() {
     setMessage('');
     setActionLoading('cancel');
     try {
-      const res = await fetch('/api/billing/cancel', { method: 'POST' });
+      const res = await fetch('/api/billing/cancel', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          reason: cancelReason,
+          feedback: cancelFeedback.trim() || undefined,
+        }),
+      });
       const json = await res.json();
       if (!res.ok) {
         setError(json.error || 'Could not cancel subscription.');
         return;
       }
+      setShowCancelModal(false);
+      setCancelFeedback('');
       setMessage('Subscription cancellation scheduled / processed.');
       await loadBilling();
     } finally {
@@ -225,7 +237,7 @@ export default function BillingPage() {
           {effectivePlan !== 'free' && !subscription?.cancelAtPeriodEnd && (
             <button
               type="button"
-              onClick={cancelSubscription}
+              onClick={() => setShowCancelModal((prev) => !prev)}
               disabled={actionLoading === 'cancel'}
               className="rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 cursor-pointer"
             >
@@ -234,6 +246,51 @@ export default function BillingPage() {
           )}
         </div>
       </div>
+
+      {showCancelModal && (
+        <div className="rounded-xl border border-rose-200 bg-rose-50/50 p-5 space-y-3">
+          <div className="text-xs font-semibold text-zinc-950">
+            Before you cancel — what could we improve? (Optional)
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <select
+              value={cancelReason}
+              onChange={(e) => setCancelReason(e.target.value)}
+              className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900"
+            >
+              <option value="Too expensive for current stage">Too expensive for current stage</option>
+              <option value="Missing a feature or directory">Missing a feature or directory</option>
+              <option value="Paused startup / launch delayed">Paused startup / launch delayed</option>
+              <option value="Switched to another workflow">Switched to another workflow</option>
+              <option value="Other">Other</option>
+            </select>
+            <input
+              type="text"
+              value={cancelFeedback}
+              onChange={(e) => setCancelFeedback(e.target.value)}
+              placeholder="Optional feedback..."
+              className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={cancelSubscription}
+              disabled={actionLoading === 'cancel'}
+              className="rounded-lg bg-rose-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
+            >
+              {actionLoading === 'cancel' ? 'Canceling...' : 'Confirm Cancellation'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowCancelModal(false)}
+              className="rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50 cursor-pointer"
+            >
+              Keep Plan
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {(['starter', 'pro'] as const).map((planId) => {

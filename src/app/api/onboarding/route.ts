@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { AuthError, requireAuthContext } from '@/lib/auth/session';
 import { captureServerEvent } from '@/lib/analytics/posthog-server';
-import { upsertStartupAndSeedRoadmap } from '@/lib/db/repository';
+import { sendWelcomeEmail } from '@/lib/email/mailer';
+import { getUserProfile, upsertStartupAndSeedRoadmap } from '@/lib/db/repository';
 
 const onboardingSchema = z.object({
   name: z.string().min(1, 'SaaS name is required.').max(120),
@@ -36,16 +37,26 @@ export async function POST(req: Request) {
       marketingExperience: parsed.data.marketingExperience,
     });
 
-    await captureServerEvent({
-      distinctId: ctx.userId,
-      event: 'startup_profile_saved',
-      properties: {
-        category: parsed.data.category,
-        stage: parsed.data.stage,
-        goals_count: parsed.data.goals.length,
-        seeded_tasks: result.seededTasksCount,
-      },
-    });
+    const profile = await getUserProfile(ctx.userId);
+    await Promise.allSettled([
+      captureServerEvent({
+        distinctId: ctx.userId,
+        event: 'startup_profile_saved',
+        properties: {
+          category: parsed.data.category,
+          stage: parsed.data.stage,
+          goals_count: parsed.data.goals.length,
+          seeded_tasks: result.seededTasksCount,
+        },
+      }),
+      profile?.notificationsEnabled !== false && profile?.email
+        ? sendWelcomeEmail({
+            userId: ctx.userId,
+            to: profile.email,
+            fullName: profile.fullName,
+          })
+        : Promise.resolve({ sent: false }),
+    ]);
 
     return NextResponse.json({
       startup: result.startup,

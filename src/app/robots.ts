@@ -7,7 +7,19 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: '*',
-        allow: ['/', '/blog', '/changelog', '/contact', '/privacy', '/terms', '/refund-policy'],
+        allow: [
+          '/',
+          '/blog',
+          '/changelog',
+          '/help',
+          '/status',
+          '/contact',
+          '/privacy',
+          '/terms',
+          '/refund-policy',
+          '/dpa',
+          '/acceptable-use',
+        ],
         disallow: ['/dashboard/', '/admin/', '/api/'],
       },
     ],

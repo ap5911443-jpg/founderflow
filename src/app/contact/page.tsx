@@ -9,11 +9,31 @@ export default function ContactPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setSubmitted(true);
+    setError('');
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, message }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setError(json.error || 'Could not send message.');
+        return;
+      }
+      setSubmitted(true);
+    } catch {
+      setError('Network error while sending message.');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -72,11 +92,17 @@ export default function ContactPage() {
                   className="w-full rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none"
                 />
               </div>
+              {error && (
+                <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">
+                  {error}
+                </div>
+              )}
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-zinc-800 cursor-pointer"
+                disabled={submitting}
+                className="inline-flex items-center gap-2 rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50 cursor-pointer"
               >
-                <Send className="h-4 w-4" /> Send message
+                <Send className="h-4 w-4" /> {submitting ? 'Sending...' : 'Send message'}
               </button>
             </form>
           )}

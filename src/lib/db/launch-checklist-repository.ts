@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { isPolarConfigured, isStripeConfigured, isSupabaseConfigured } from '@/lib/config';
 import { getLocalDb } from '@/lib/db/local-sqlite';
 import { isServerPostHogConfigured } from '@/lib/analytics/posthog-server';
+import { isEmailProviderConfigured } from '@/lib/email/mailer';
 import {
   ULTIMATE_LAUNCH_CHECKLIST_ITEMS,
   type LaunchChecklistItem,
@@ -13,6 +14,7 @@ export function getPlatformReadinessMap(): Record<
   { ready: boolean; detail: string }
 > {
   const posthogKeyReady = isServerPostHogConfigured();
+  const emailReady = isEmailProviderConfigured();
   const billingReady = isPolarConfigured() || isStripeConfigured();
   const appUrlConfigured = Boolean(
     process.env.NEXT_PUBLIC_APP_URL &&
@@ -80,6 +82,10 @@ export function getPlatformReadinessMap(): Record<
       ready: true,
       detail: 'Custom branded 404 page active at src/app/not-found.tsx',
     },
+    loading_skeletons: {
+      ready: true,
+      detail: 'Streaming loading skeletons active at app & dashboard boundaries',
+    },
     privacy_policy: {
       ready: true,
       detail: 'Published at /privacy',
@@ -92,9 +98,17 @@ export function getPlatformReadinessMap(): Record<
       ready: true,
       detail: 'GDPR cookie consent banner wired to PostHog opt-in/opt-out',
     },
+    dpa_page: {
+      ready: true,
+      detail: 'B2B Data Processing Agreement published at /dpa',
+    },
     gdpr_export_delete: {
       ready: true,
       detail: 'JSON data export (/api/settings/export) and account delete active',
+    },
+    aup_page: {
+      ready: true,
+      detail: 'Acceptable Use Policy published at /acceptable-use',
     },
     security_headers: {
       ready: true,
@@ -116,9 +130,25 @@ export function getPlatformReadinessMap(): Record<
       ready: true,
       detail: 'All provider keys isolated in .env.local (gitignored)',
     },
+    transactional_email: {
+      ready: emailReady,
+      detail: emailReady
+        ? 'Resend transactional email helper configured'
+        : 'Resend mailer wired; add RESEND_API_KEY in .env to enable live delivery',
+    },
+    welcome_email: {
+      ready: emailReady,
+      detail: emailReady
+        ? 'Welcome email triggers on onboarding completion'
+        : 'Welcome email template & hook ready; add RESEND_API_KEY to send',
+    },
     password_reset: {
       ready: true,
       detail: 'Forgot-password and reset-password flows wired',
+    },
+    unsubscribe_link: {
+      ready: true,
+      detail: 'Signed one-click unsubscribe endpoint & page active at /unsubscribe',
     },
     error_boundary: {
       ready: true,
@@ -128,6 +158,14 @@ export function getPlatformReadinessMap(): Record<
       ready: true,
       detail: 'Uptime probe endpoint live at /api/health',
     },
+    structured_logging: {
+      ready: true,
+      detail: 'JSON structured logger active across server routes',
+    },
+    status_page: {
+      ready: true,
+      detail: 'Public system status page live at /status',
+    },
     billing_integrated: {
       ready: billingReady,
       detail: billingReady
@@ -136,11 +174,19 @@ export function getPlatformReadinessMap(): Record<
     },
     billing_cancel: {
       ready: true,
-      detail: 'Subscription cancel & billing portal routes configured',
+      detail: 'Cancellation flow with optional exit feedback active in Billing',
     },
     changelog_page: {
       ready: true,
       detail: 'Public release notes published at /changelog',
+    },
+    feedback_widget: {
+      ready: true,
+      detail: 'Contact & feedback form backed by /api/feedback',
+    },
+    help_center: {
+      ready: true,
+      detail: 'Quickstart documentation published at /help',
     },
   };
 }

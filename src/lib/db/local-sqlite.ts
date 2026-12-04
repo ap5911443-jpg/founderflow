@@ -389,6 +389,14 @@ function initSchema(db: DatabaseSync) {
       updated_at TEXT NOT NULL,
       UNIQUE(user_id, item_id)
     );
+
+    CREATE TABLE IF NOT EXISTS feedback_messages (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      message TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
   `);
 
   // Safe column migration for pre-existing local SQLite databases

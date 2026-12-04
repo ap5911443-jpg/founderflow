@@ -40,21 +40,31 @@ export interface LaunchChecklistItem {
     | 'apple_icon'
     | 'pwa_manifest'
     | 'custom_404'
+    | 'loading_skeletons'
     | 'privacy_policy'
     | 'terms_of_service'
     | 'cookie_banner'
+    | 'dpa_page'
     | 'gdpr_export_delete'
+    | 'aup_page'
     | 'security_headers'
     | 'input_validation'
     | 'rate_limiting'
     | 'security_txt'
     | 'env_secrets'
+    | 'transactional_email'
+    | 'welcome_email'
     | 'password_reset'
+    | 'unsubscribe_link'
     | 'error_boundary'
     | 'health_endpoint'
+    | 'structured_logging'
+    | 'status_page'
     | 'billing_integrated'
     | 'billing_cancel'
-    | 'changelog_page';
+    | 'changelog_page'
+    | 'feedback_widget'
+    | 'help_center';
 }
 
 export const LAUNCH_CHECKLIST_CATEGORIES: LaunchChecklistCategory[] = [
@@ -255,6 +265,7 @@ export const ULTIMATE_LAUNCH_CHECKLIST_ITEMS: LaunchChecklistItem[] = [
     category: 'branding',
     title: 'Loading skeletons / states across the app',
     priority: 'should_have',
+    autoCheckKey: 'loading_skeletons',
   },
   {
     id: 'lc-branding-6',
@@ -300,6 +311,9 @@ export const ULTIMATE_LAUNCH_CHECKLIST_ITEMS: LaunchChecklistItem[] = [
     category: 'legal',
     title: 'Data Processing Agreement ready (if B2B)',
     priority: 'should_have',
+    actionHref: '/dpa',
+    actionLabel: 'View DPA',
+    autoCheckKey: 'dpa_page',
   },
   {
     id: 'lc-legal-5',
@@ -315,6 +329,9 @@ export const ULTIMATE_LAUNCH_CHECKLIST_ITEMS: LaunchChecklistItem[] = [
     category: 'legal',
     title: 'Acceptable Use Policy (if user-generated content)',
     priority: 'nice_to_have',
+    actionHref: '/acceptable-use',
+    actionLabel: 'View policy',
+    autoCheckKey: 'aup_page',
   },
 
   // 5. Security (7)
@@ -383,6 +400,7 @@ export const ULTIMATE_LAUNCH_CHECKLIST_ITEMS: LaunchChecklistItem[] = [
     priority: 'must_have',
     actionHref: '/dashboard/retention',
     actionLabel: 'Integrations',
+    autoCheckKey: 'transactional_email',
   },
   {
     id: 'lc-email-3',
@@ -395,6 +413,7 @@ export const ULTIMATE_LAUNCH_CHECKLIST_ITEMS: LaunchChecklistItem[] = [
     category: 'email',
     title: 'Welcome email sent on signup',
     priority: 'should_have',
+    autoCheckKey: 'welcome_email',
   },
   {
     id: 'lc-email-5',
@@ -416,6 +435,9 @@ export const ULTIMATE_LAUNCH_CHECKLIST_ITEMS: LaunchChecklistItem[] = [
     category: 'email',
     title: 'Unsubscribe link in marketing emails (CAN-SPAM)',
     priority: 'must_have',
+    actionHref: '/unsubscribe',
+    actionLabel: 'Unsubscribe route',
+    autoCheckKey: 'unsubscribe_link',
   },
 
   // 7. Monitoring & Reliability (6)
@@ -440,12 +462,16 @@ export const ULTIMATE_LAUNCH_CHECKLIST_ITEMS: LaunchChecklistItem[] = [
     category: 'monitoring',
     title: 'Structured logging in production',
     priority: 'should_have',
+    autoCheckKey: 'structured_logging',
   },
   {
     id: 'lc-monitoring-4',
     category: 'monitoring',
     title: 'Public status page',
     priority: 'should_have',
+    actionHref: '/status',
+    actionLabel: 'Status page',
+    autoCheckKey: 'status_page',
   },
   {
     id: 'lc-monitoring-5',
@@ -561,12 +587,16 @@ export const ULTIMATE_LAUNCH_CHECKLIST_ITEMS: LaunchChecklistItem[] = [
     priority: 'should_have',
     actionHref: '/contact',
     actionLabel: 'Contact form',
+    autoCheckKey: 'feedback_widget',
   },
   {
     id: 'lc-launch-3',
     category: 'launch_day',
     title: 'Documentation / Help Center — even a minimal one',
     priority: 'should_have',
+    actionHref: '/help',
+    actionLabel: 'Help Center',
+    autoCheckKey: 'help_center',
   },
   {
     id: 'lc-launch-4',

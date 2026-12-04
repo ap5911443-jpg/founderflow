@@ -44,6 +44,7 @@ import {
   ULTIMATE_LAUNCH_CHECKLIST_ITEMS,
 } from '@/lib/launch-checklist';
 import { getEffectivePlan, hasFeatureAccess } from '@/lib/entitlements';
+import { signUnsubscribeToken, verifyUnsubscribeToken } from '@/lib/email/mailer';
 import { processStripeWebhookEvent } from '@/lib/stripe/webhook-processor';
 
 describe('FounderFlow Core Platform Tests', () => {
@@ -651,5 +652,11 @@ describe('FounderFlow Core Platform Tests', () => {
     expect(readiness.sitemap_xml.ready).toBe(true);
     expect(readiness.security_headers.ready).toBe(true);
     expect(readiness.cookie_banner.ready).toBe(true);
+    expect(readiness.status_page.ready).toBe(true);
+    expect(readiness.help_center.ready).toBe(true);
+
+    const unsubToken = signUnsubscribeToken(alice.id);
+    expect(verifyUnsubscribeToken(unsubToken)).toBe(alice.id);
+    expect(verifyUnsubscribeToken(`${unsubToken}tamper`)).toBeNull();
   });
 });

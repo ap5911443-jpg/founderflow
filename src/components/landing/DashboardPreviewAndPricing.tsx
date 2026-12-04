@@ -544,6 +544,8 @@ export function DashboardPreviewAndPricing() {
               <ul className="space-y-2 text-zinc-500">
                 <li><Link href="/blog" className="hover:text-zinc-900">Blog</Link></li>
                 <li><Link href="/changelog" className="hover:text-zinc-900">Changelog</Link></li>
+                <li><Link href="/help" className="hover:text-zinc-900">Help Center</Link></li>
+                <li><Link href="/status" className="hover:text-zinc-900">Status</Link></li>
                 <li><Link href="/contact" className="hover:text-zinc-900">Contact</Link></li>
                 <li><Link href="/login" className="hover:text-zinc-900">Log in</Link></li>
                 <li><Link href="/signup" className="hover:text-zinc-900">Get started</Link></li>
@@ -556,6 +558,8 @@ export function DashboardPreviewAndPricing() {
                 <li><Link href="/privacy" className="hover:text-zinc-900">Privacy Policy</Link></li>
                 <li><Link href="/terms" className="hover:text-zinc-900">Terms of Service</Link></li>
                 <li><Link href="/refund-policy" className="hover:text-zinc-900">Refund Policy</Link></li>
+                <li><Link href="/dpa" className="hover:text-zinc-900">DPA</Link></li>
+                <li><Link href="/acceptable-use" className="hover:text-zinc-900">Acceptable Use</Link></li>
               </ul>
             </div>
           </div>
