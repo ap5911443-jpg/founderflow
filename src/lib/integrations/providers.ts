@@ -23,7 +23,7 @@ export const INTEGRATION_PROVIDERS: ProviderDefinition[] = [
     id: 'stripe',
     name: 'Stripe',
     scope: 'both',
-    summary: 'Sync live MRR, active customers, past-due accounts, and churn metrics.',
+    summary: 'Sync live MRR, active customers, past-due accounts, and churn metrics (requires sk_... or rk_... key).',
     supportsLiveMetricSync: true,
     fields: [
       {
@@ -68,22 +68,22 @@ export const INTEGRATION_PROVIDERS: ProviderDefinition[] = [
     name: 'PostHog',
     scope: 'analytics',
     summary:
-      'Verify project access and sync tracked active persons using a Personal API Key (phx_..., not phc_...).',
+      'Connect with a Personal API Key (phx_...) + Project ID to sync users, or verify a Project Key (phc_...).',
     supportsLiveMetricSync: true,
     fields: [
       {
         key: 'apiKey',
-        label: 'Personal API Key',
-        placeholder: 'phx_...',
+        label: 'Personal (phx_...) or Project (phc_...) Key',
+        placeholder: 'phx_... or phc_...',
         type: 'password',
         required: true,
       },
       {
         key: 'projectId',
-        label: 'Project ID',
+        label: 'Project ID (required for phx_... sync)',
         placeholder: '12345',
         type: 'text',
-        required: true,
+        required: false,
       },
       {
         key: 'host',

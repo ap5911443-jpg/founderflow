@@ -224,6 +224,17 @@ async function syncPolar(
     }
 
     if (res.status === 403) {
+      const productsRes = await fetch(`${baseUrl}/products/?limit=1`, {
+        headers: { Authorization: `Bearer ${token}` },
+        signal: AbortSignal.timeout(10000),
+      });
+      if (productsRes.ok) {
+        return {
+          ok: false,
+          summary:
+            'Polar token is valid for Products, but missing "subscriptions:read" or "orders:read" scope in Polar Organization Settings -> Developers -> Access Tokens.',
+        };
+      }
       return {
         ok: false,
         summary: `Polar rejected token (HTTP 403${detail ? `: ${detail}` : ''}). Enable subscriptions:read (or orders:read) scope on the token and verify Production vs Sandbox.`,
@@ -310,8 +321,46 @@ async function syncPostHog(
   const projectId = (integration.credentials.projectId || '').trim();
   const host = (integration.credentials.host || 'https://us.posthog.com').replace(/\/$/, '');
 
-  if (!apiKey || !projectId) {
-    return { ok: false, summary: 'PostHog API key and Project ID are required.' };
+  if (!apiKey) {
+    return { ok: false, summary: 'PostHog API key is required.' };
+  }
+
+  if (apiKey.startsWith('phc_')) {
+    const ingestHost = host.includes('eu.') ? 'https://eu.i.posthog.com' : 'https://us.i.posthog.com';
+    const verifyRes = await fetch(`${ingestHost}/flags/?v=2`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        api_key: apiKey,
+        distinct_id: 'founderflow-integration-verify',
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+
+    if (!verifyRes.ok) {
+      return {
+        ok: false,
+        summary: `PostHog Project Key check failed (HTTP ${verifyRes.status}). Verify key & US/EU Cloud host.`,
+      };
+    }
+
+    return {
+      ok: true,
+      summary:
+        'PostHog Project Key (phc_...) verified! Add a Personal API Key (phx_...) + Project ID to sync tracked person counts.',
+    };
+  }
+
+  if (apiKey.startsWith('phs_')) {
+    return {
+      ok: false,
+      summary:
+        'Feature Flag Secret keys (phs_...) cannot query persons. Use a Personal API Key (phx_...) from PostHog Settings -> Personal API Keys, or a Project Key (phc_...).',
+    };
+  }
+
+  if (!projectId) {
+    return { ok: false, summary: 'PostHog Project ID is required when using a Personal API Key (phx_...).' };
   }
 
   const headers = { Authorization: `Bearer ${apiKey}` };
@@ -321,7 +370,7 @@ async function syncPostHog(
   });
 
   if (!personsRes.ok) {
-    return { ok: false, summary: `PostHog returned HTTP ${personsRes.status}. Verify API key and Project ID.` };
+    return { ok: false, summary: `PostHog returned HTTP ${personsRes.status}. Verify Personal API Key (phx_...) and Project ID.` };
   }
 
   const personsJson = (await personsRes.json()) as { count?: number; results?: unknown[] };
