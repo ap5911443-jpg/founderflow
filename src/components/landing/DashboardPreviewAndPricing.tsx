@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight,
@@ -9,9 +10,11 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  ChevronRight,
   FlaskConical,
   LayoutDashboard,
   Rocket,
+  Search,
   Sparkles,
   Users,
 } from 'lucide-react';
@@ -86,12 +89,20 @@ const FAQ_ITEMS = [
 ];
 
 export function DashboardPreviewAndPricing() {
+  const router = useRouter();
   const [annual, setAnnual] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [lensActive, setLensActive] = useState(false);
+  const [ctaSaasName, setCtaSaasName] = useState('');
   const footerRef = useRef<HTMLElement>(null);
   const wordmarkRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
+
+  function handleFinalCtaSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const q = ctaSaasName.trim() ? `?saas=${encodeURIComponent(ctaSaasName.trim())}` : '';
+    router.push(`/signup${q}`);
+  }
 
   function handleFooterPointerMove(e: React.PointerEvent<HTMLElement>) {
     if (shouldReduceMotion || !footerRef.current || !wordmarkRef.current) return;
@@ -415,28 +426,46 @@ export function DashboardPreviewAndPricing() {
       </section>
 
       {/* SECTION L — FINAL CTA */}
-      <section className="px-6 py-20 md:py-28 border-t border-zinc-200/70 bg-white">
-        <ScrollReveal className="mx-auto max-w-4xl text-center">
-          <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-zinc-900 text-white shadow-lg">
-            <Rocket className="h-6 w-6 text-[#ff5a00]" />
+      <section className="px-6 py-24 md:py-32 border-t border-zinc-200/70 bg-white">
+        <ScrollReveal className="mx-auto max-w-2xl text-center">
+          <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#ff5a00]">
+            <span className="h-1 w-1 rounded-full bg-[#ff5a00]" />
+            Start Growing
           </div>
-          <h2 className="text-[36px] sm:text-[52px] font-semibold tracking-[-0.035em] leading-[1.04] text-zinc-900">
-            Your product is built.
-            <br />
-            Let&apos;s get it customers.
+
+          <h2 className="mt-4 text-[34px] sm:text-[48px] font-semibold tracking-[-0.035em] leading-[1.05]">
+            <span className="block text-zinc-900">Your product is built.</span>
+            <span className="block text-zinc-400">Start growing.</span>
           </h2>
-          <p className="mt-4 text-[16px] text-zinc-500 max-w-xl mx-auto">
-            Turn an overwhelming post-launch journey into a clear, actionable, and measurable SaaS growth system.
+
+          <p className="mt-4 text-xs sm:text-[13.5px] text-zinc-400 max-w-md mx-auto leading-relaxed">
+            Post-launch growth that takes a minute to set up. Phase 1 free. No credit card.
           </p>
-          <div className="mt-8 flex justify-center">
-            <Link
-              href="/signup"
-              className="group inline-flex items-center gap-2 rounded-full bg-zinc-900 px-8 py-3.5 text-base font-medium text-white shadow-[0_14px_34px_rgba(24,24,27,0.18)] hover:bg-zinc-800 transition-all"
+
+          <form
+            onSubmit={handleFinalCtaSubmit}
+            className="mt-7 mx-auto flex max-w-[440px] flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5"
+          >
+            <div className="flex h-11 flex-1 items-center gap-2 rounded-full border border-zinc-200 bg-white px-4 shadow-[0_6px_22px_rgba(24,24,27,0.06)] focus-within:border-zinc-900 transition-colors">
+              <Search className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
+              <input
+                type="text"
+                value={ctaSaasName}
+                onChange={(e) => setCtaSaasName(e.target.value)}
+                placeholder="SaaS name, URL, or niche..."
+                aria-label="SaaS name, URL, or niche"
+                className="h-full w-full min-w-0 bg-transparent text-xs text-zinc-900 outline-none placeholder:text-zinc-400"
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="group inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-zinc-950 px-5 text-xs font-medium text-white hover:bg-zinc-800 transition-colors cursor-pointer"
             >
-              Start your SaaS growth journey
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </Link>
-          </div>
+              Start growing
+              <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            </button>
+          </form>
         </ScrollReveal>
       </section>
 
