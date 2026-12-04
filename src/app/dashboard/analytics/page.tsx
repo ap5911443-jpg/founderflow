@@ -12,6 +12,7 @@ import {
   YAxis,
 } from 'recharts';
 import { UpgradePromptCard } from '@/components/dashboard/UpgradePromptCard';
+import { ToolIntegrationsPanel } from '@/components/dashboard/ToolIntegrationsPanel';
 import { formatCurrencyCents, formatDateShort } from '@/lib/utils';
 import type { AnalyticsSnapshot } from '@/types/domain';
 
@@ -114,6 +115,17 @@ export default function AnalyticsPage() {
           <Plus className="h-3.5 w-3.5" /> Log Snapshot
         </button>
       </div>
+
+      <ToolIntegrationsPanel
+        scope="analytics"
+        onDataSynced={(result) => {
+          if (result.snapshot) {
+            setSnapshots((prev) =>
+              [...prev, result.snapshot!].sort((a, b) => a.recordedDate.localeCompare(b.recordedDate))
+            );
+          }
+        }}
+      />
 
       {latest && (
         <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 px-4 py-2.5 flex items-center justify-between text-xs text-zinc-600">

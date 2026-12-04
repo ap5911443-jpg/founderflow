@@ -314,3 +314,41 @@ export interface ResourceItem {
   tierRequired: 'starter' | 'pro';
   createdAt: string;
 }
+
+export type IntegrationProvider =
+  | 'stripe'
+  | 'polar'
+  | 'posthog'
+  | 'ga4'
+  | 'resend'
+  | 'intercom';
+
+export type IntegrationScope = 'analytics' | 'retention' | 'both';
+
+export interface ToolIntegration {
+  id: string;
+  userId: string;
+  startupId: string | null;
+  provider: IntegrationProvider;
+  scope: IntegrationScope;
+  label: string;
+  credentials: Record<string, string>;
+  status: 'connected' | 'error';
+  lastSyncedAt: string | null;
+  lastSyncSummary: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ToolIntegrationPublic {
+  id: string;
+  provider: IntegrationProvider;
+  scope: IntegrationScope;
+  label: string;
+  maskedFields: Record<string, string>;
+  status: 'connected' | 'error';
+  lastSyncedAt: string | null;
+  lastSyncSummary: string;
+  createdAt: string;
+  updatedAt: string;
+}

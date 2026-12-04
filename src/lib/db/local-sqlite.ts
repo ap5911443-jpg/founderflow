@@ -354,6 +354,22 @@ function initSchema(db: DatabaseSync) {
       updated_at TEXT NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS tool_integrations (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+      startup_id TEXT REFERENCES startups(id) ON DELETE CASCADE,
+      provider TEXT NOT NULL,
+      scope TEXT NOT NULL DEFAULT 'both',
+      label TEXT NOT NULL DEFAULT '',
+      credentials_json TEXT NOT NULL DEFAULT '{}',
+      status TEXT NOT NULL DEFAULT 'connected',
+      last_synced_at TEXT,
+      last_sync_summary TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      UNIQUE(user_id, provider)
+    );
+
     CREATE TABLE IF NOT EXISTS resources (
       id TEXT PRIMARY KEY,
       title TEXT NOT NULL,

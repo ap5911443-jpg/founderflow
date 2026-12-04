@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { HeartHandshake, Loader2, Plus } from 'lucide-react';
 import { UpgradePromptCard } from '@/components/dashboard/UpgradePromptCard';
+import { ToolIntegrationsPanel } from '@/components/dashboard/ToolIntegrationsPanel';
 import type { RetentionAction, RetentionCategory, RetentionStatus } from '@/types/domain';
 
 const DEFAULT_PLAYBOOKS = [
@@ -106,6 +107,15 @@ export default function RetentionPage() {
           <Plus className="h-3.5 w-3.5" /> Add Play
         </button>
       </div>
+
+      <ToolIntegrationsPanel
+        scope="retention"
+        onDataSynced={(result) => {
+          if (result.retentionAction) {
+            setActions((prev) => [result.retentionAction!, ...prev]);
+          }
+        }}
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {DEFAULT_PLAYBOOKS.map((tpl) => (

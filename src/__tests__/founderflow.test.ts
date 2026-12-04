@@ -28,6 +28,12 @@ import {
   upsertSubscriptionFromServer,
 } from '@/lib/db/repository';
 import { getAdminOverview } from '@/lib/db/admin-repository';
+import {
+  deleteToolIntegration,
+  listToolIntegrations,
+  toPublicIntegration,
+  upsertToolIntegration,
+} from '@/lib/db/integrations-repository';
 import { getEffectivePlan, hasFeatureAccess } from '@/lib/entitlements';
 import { processStripeWebhookEvent } from '@/lib/stripe/webhook-processor';
 
@@ -564,5 +570,40 @@ describe('FounderFlow Core Platform Tests', () => {
     delete process.env.POLAR_PRODUCT_STARTER_MONTHLY;
     delete process.env.POLAR_PRODUCT_STARTER_ANNUAL;
     delete process.env.POLAR_PRODUCT_PRO_MONTHLY;
+  });
+
+  it('persists external tool integrations safely with masked secrets and user isolation', async () => {
+    const alice = localSignUpUser({
+      email: 'alice-int@founderflow.test',
+      password: 'Password123!',
+      fullName: 'Alice Integrations',
+    }).profile;
+
+    const bob = localSignUpUser({
+      email: 'bob-int@founderflow.test',
+      password: 'Password123!',
+      fullName: 'Bob Integrations',
+    }).profile;
+
+    const saved = await upsertToolIntegration(alice.id, {
+      startupId: null,
+      provider: 'stripe',
+      scope: 'both',
+      label: 'Stripe',
+      credentials: { apiKey: 'rk_live_secret_1234567890abcd' },
+      status: 'connected',
+      lastSyncedAt: null,
+      lastSyncSummary: 'Synced 12 subscribers',
+    });
+
+    const publicView = toPublicIntegration(saved);
+    expect(publicView.maskedFields.apiKey).toBe('rk_l••••abcd');
+    expect(JSON.stringify(publicView)).not.toContain('1234567890');
+
+    expect((await listToolIntegrations(alice.id)).length).toBe(1);
+    expect((await listToolIntegrations(bob.id)).length).toBe(0);
+    expect(await deleteToolIntegration(bob.id, saved.id)).toBe(false);
+    expect(await deleteToolIntegration(alice.id, saved.id)).toBe(true);
+    expect((await listToolIntegrations(alice.id)).length).toBe(0);
   });
 });
