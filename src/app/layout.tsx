@@ -4,12 +4,22 @@ import { CookieConsentBanner } from '@/components/legal/CookieConsentBanner';
 import './globals.css';
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+const bingVerification = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION?.trim();
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
   alternates: {
     canonical: '/',
   },
+  ...(googleVerification || bingVerification
+    ? {
+        verification: {
+          ...(googleVerification ? { google: googleVerification } : {}),
+          ...(bingVerification ? { other: { 'msvalidate.01': bingVerification } } : {}),
+        },
+      }
+    : {}),
   title: {
     default: 'FounderFlow — Your SaaS is built. Now let’s grow it.',
     template: '%s | FounderFlow',
