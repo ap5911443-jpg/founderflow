@@ -380,6 +380,15 @@ function initSchema(db: DatabaseSync) {
       tier_required TEXT NOT NULL DEFAULT 'starter',
       created_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS launch_checklist_progress (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+      item_id TEXT NOT NULL,
+      completed INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT NOT NULL,
+      UNIQUE(user_id, item_id)
+    );
   `);
 
   // Safe column migration for pre-existing local SQLite databases

@@ -6,6 +6,7 @@ import {
   setLocalSessionCookie,
 } from '@/lib/auth/session';
 import { isSupabaseConfigured } from '@/lib/config';
+import { enforceRateLimit } from '@/lib/security/rate-limit';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 const verifyOtpSchema = z.object({
@@ -15,6 +16,9 @@ const verifyOtpSchema = z.object({
 });
 
 export async function POST(req: Request) {
+  const limited = enforceRateLimit(req, 'auth:otp_verify', { limit: 12, windowMs: 60_000 });
+  if (limited) return limited;
+
   try {
     const body = await req.json();
     const parsed = verifyOtpSchema.safeParse(body);

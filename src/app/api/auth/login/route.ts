@@ -6,6 +6,7 @@ import {
   setLocalSessionCookie,
 } from '@/lib/auth/session';
 import { isSupabaseConfigured } from '@/lib/config';
+import { enforceRateLimit } from '@/lib/security/rate-limit';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 const loginSchema = z.object({
@@ -14,6 +15,9 @@ const loginSchema = z.object({
 });
 
 export async function POST(req: Request) {
+  const limited = enforceRateLimit(req, 'auth:login', { limit: 12, windowMs: 60_000 });
+  if (limited) return limited;
+
   try {
     const body = await req.json();
     const parsed = loginSchema.safeParse(body);

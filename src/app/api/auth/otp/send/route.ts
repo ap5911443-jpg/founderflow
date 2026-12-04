@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { localCreateEmailOtp } from '@/lib/auth/session';
 import { getAppUrl, isSupabaseConfigured } from '@/lib/config';
+import { enforceRateLimit } from '@/lib/security/rate-limit';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 const sendOtpSchema = z.object({
@@ -10,6 +11,9 @@ const sendOtpSchema = z.object({
 });
 
 export async function POST(req: Request) {
+  const limited = enforceRateLimit(req, 'auth:otp_send', { limit: 6, windowMs: 60_000 });
+  if (limited) return limited;
+
   try {
     const body = await req.json();
     const parsed = sendOtpSchema.safeParse(body);

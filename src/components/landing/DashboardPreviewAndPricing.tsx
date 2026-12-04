@@ -543,6 +543,7 @@ export function DashboardPreviewAndPricing() {
               <div className="font-semibold text-zinc-900">Company</div>
               <ul className="space-y-2 text-zinc-500">
                 <li><Link href="/blog" className="hover:text-zinc-900">Blog</Link></li>
+                <li><Link href="/changelog" className="hover:text-zinc-900">Changelog</Link></li>
                 <li><Link href="/contact" className="hover:text-zinc-900">Contact</Link></li>
                 <li><Link href="/login" className="hover:text-zinc-900">Log in</Link></li>
                 <li><Link href="/signup" className="hover:text-zinc-900">Get started</Link></li>

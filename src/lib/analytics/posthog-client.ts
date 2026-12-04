@@ -64,3 +64,13 @@ export function resetPostHog(): void {
   if (typeof window === 'undefined' || !initialized) return;
   posthog.reset();
 }
+
+export function setPostHogConsent(granted: boolean): void {
+  if (typeof window === 'undefined' || !isPostHogConfigured()) return;
+  initPostHog();
+  if (granted) {
+    posthog.opt_in_capturing();
+  } else {
+    posthog.opt_out_capturing();
+  }
+}

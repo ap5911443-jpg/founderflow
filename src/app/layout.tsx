@@ -1,11 +1,15 @@
 import type { Metadata } from 'next';
 import { PostHogProvider } from '@/components/analytics/PostHogProvider';
+import { CookieConsentBanner } from '@/components/legal/CookieConsentBanner';
 import './globals.css';
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
+  alternates: {
+    canonical: '/',
+  },
   title: {
     default: 'FounderFlow — Your SaaS is built. Now let’s grow it.',
     template: '%s | FounderFlow',
@@ -53,7 +57,10 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen bg-white text-zinc-900 antialiased selection:bg-[#ff5a00]/15 selection:text-zinc-900">
-        <PostHogProvider>{children}</PostHogProvider>
+        <PostHogProvider>
+          {children}
+          <CookieConsentBanner />
+        </PostHogProvider>
       </body>
     </html>
   );

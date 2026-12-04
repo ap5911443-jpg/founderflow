@@ -34,6 +34,15 @@ import {
   toPublicIntegration,
   upsertToolIntegration,
 } from '@/lib/db/integrations-repository';
+import {
+  getPlatformReadinessMap,
+  listLaunchChecklistCompletedIds,
+  setLaunchChecklistItemCompleted,
+} from '@/lib/db/launch-checklist-repository';
+import {
+  LAUNCH_CHECKLIST_CATEGORIES,
+  ULTIMATE_LAUNCH_CHECKLIST_ITEMS,
+} from '@/lib/launch-checklist';
 import { getEffectivePlan, hasFeatureAccess } from '@/lib/entitlements';
 import { processStripeWebhookEvent } from '@/lib/stripe/webhook-processor';
 
@@ -605,5 +614,42 @@ describe('FounderFlow Core Platform Tests', () => {
     expect(await deleteToolIntegration(bob.id, saved.id)).toBe(false);
     expect(await deleteToolIntegration(alice.id, saved.id)).toBe(true);
     expect((await listToolIntegrations(alice.id)).length).toBe(0);
+  });
+
+  it('provides all launch checklist items across 10 categories and persists per-user completion', async () => {
+    expect(LAUNCH_CHECKLIST_CATEGORIES.length).toBe(10);
+    expect(ULTIMATE_LAUNCH_CHECKLIST_ITEMS.length).toBe(67);
+    expect(
+      ULTIMATE_LAUNCH_CHECKLIST_ITEMS.filter((i) => i.priority === 'must_have').length
+    ).toBe(31);
+
+    const alice = localSignUpUser({
+      email: 'alice-lc@founderflow.test',
+      password: 'Password123!',
+      fullName: 'Alice Launch',
+    }).profile;
+
+    const bob = localSignUpUser({
+      email: 'bob-lc@founderflow.test',
+      password: 'Password123!',
+      fullName: 'Bob Launch',
+    }).profile;
+
+    await setLaunchChecklistItemCompleted(alice.id, 'lc-analytics-1', true);
+    await setLaunchChecklistItemCompleted(alice.id, 'lc-seo-1', true);
+
+    expect(await listLaunchChecklistCompletedIds(alice.id)).toEqual([
+      'lc-analytics-1',
+      'lc-seo-1',
+    ]);
+    expect(await listLaunchChecklistCompletedIds(bob.id)).toEqual([]);
+
+    await setLaunchChecklistItemCompleted(alice.id, 'lc-seo-1', false);
+    expect(await listLaunchChecklistCompletedIds(alice.id)).toEqual(['lc-analytics-1']);
+
+    const readiness = getPlatformReadinessMap();
+    expect(readiness.sitemap_xml.ready).toBe(true);
+    expect(readiness.security_headers.ready).toBe(true);
+    expect(readiness.cookie_banner.ready).toBe(true);
   });
 });
