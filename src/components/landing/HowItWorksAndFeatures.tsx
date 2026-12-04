@@ -1,28 +1,18 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
 import {
   BarChart3,
   CheckCircle2,
   FlaskConical,
-  Globe,
-  Search,
   UserCheck,
   Users,
 } from 'lucide-react';
 import { ScrollReveal } from '@/components/motion/MotionPrimitives';
-import { PlatformBadgeIcon } from '@/components/ui/PlatformIcons';
-import { LAUNCH_PLATFORMS, ROADMAP_PHASES } from '@/lib/seed-data';
+import { DirectoryDemoReel, RoadmapDemoReel } from '@/components/landing/FeatureDemoReels';
 
 export function HowItWorksAndFeatures() {
-  const [dirSearch, setDirSearch] = useState('');
-  const filteredDir = LAUNCH_PLATFORMS.filter(
-    (lp) =>
-      lp.name.toLowerCase().includes(dirSearch.toLowerCase()) ||
-      lp.category.toLowerCase().includes(dirSearch.toLowerCase())
-  ).slice(0, 5);
-
   return (
     <>
       {/* SECTION F — FEATURE SHOWCASE (6 DISTINCT EDITORIAL COMPOSITIONS) */}
@@ -59,27 +49,8 @@ export function HowItWorksAndFeatures() {
                   </li>
                 </ul>
               </div>
-              <div className="lg:col-span-7 ff-card-elevated rounded-3xl p-5">
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                  {ROADMAP_PHASES.map((phase) => (
-                    <div
-                      key={phase.phaseNumber}
-                      className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-2.5 hover:border-zinc-400 transition-colors"
-                    >
-                      <div className="flex items-center justify-between mb-1">
-                        <span
-                          className="h-2 w-2 rounded-full"
-                          style={{ backgroundColor: phase.accentColor }}
-                        />
-                        <span className="font-mono text-[10px] text-zinc-400">
-                          P{String(phase.phaseNumber).padStart(2, '0')}
-                        </span>
-                      </div>
-                      <div className="text-xs font-semibold text-zinc-900 line-clamp-1">{phase.title}</div>
-                      <div className="text-[10.5px] text-zinc-500 line-clamp-1 mt-0.5">{phase.subtitle}</div>
-                    </div>
-                  ))}
-                </div>
+              <div className="lg:col-span-7">
+                <RoadmapDemoReel />
               </div>
             </div>
           </ScrollReveal>
@@ -87,39 +58,8 @@ export function HowItWorksAndFeatures() {
           {/* FEATURE 02 — Launch Directory */}
           <ScrollReveal>
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-              <div className="lg:col-span-7 order-2 lg:order-1 ff-card-elevated rounded-3xl p-5">
-                <div className="relative mb-4">
-                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
-                  <input
-                    type="text"
-                    value={dirSearch}
-                    onChange={(e) => setDirSearch(e.target.value)}
-                    placeholder="Try searching: Product Hunt, AI Directory, BetaList..."
-                    className="w-full rounded-full border border-zinc-200 bg-zinc-50 pl-10 pr-4 py-2.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none"
-                  />
-                </div>
-                <div className="space-y-2">
-                  {filteredDir.map((lp) => (
-                    <div
-                      key={lp.id}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-zinc-200/70 bg-white px-3 sm:px-3.5 py-2.5"
-                    >
-                      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                        <PlatformBadgeIcon logoKey={lp.logoKey} className="h-5 w-5 shrink-0" />
-                        <div className="min-w-0">
-                          <div className="text-xs font-semibold text-zinc-900 truncate">{lp.name}</div>
-                          <div className="text-[11px] text-zinc-500 truncate">{lp.category}</div>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-[10px] capitalize text-zinc-700">
-                          {lp.pricingType}
-                        </span>
-                        <Globe className="h-3.5 w-3.5 text-zinc-400" />
-                      </div>
-                    </div>
-                  ))}
-                </div>
+              <div className="lg:col-span-7 order-2 lg:order-1">
+                <DirectoryDemoReel />
               </div>
               <div className="lg:col-span-5 order-1 lg:order-2 space-y-4">
                 <span className="inline-flex rounded-full border border-zinc-200 bg-white px-3 py-1 font-mono text-[11px] font-medium text-zinc-700">
