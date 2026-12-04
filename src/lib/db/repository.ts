@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { isSupabaseConfigured } from '@/lib/config';
+import { PLAYBOOK_LIBRARY } from '@/lib/playbook-library';
 import { getLocalDb } from '@/lib/db/local-sqlite';
 import {
   mapAnalyticsSnapshot,
@@ -614,16 +615,39 @@ export async function upsertUserLaunchSubmission(
   return mapLaunchSubmission(row);
 }
 
+function mergePlaybookLibrary(dbGuides: MarketingGuide[]): MarketingGuide[] {
+  const bySlug = new Map(PLAYBOOK_LIBRARY.map((g) => [g.slug, g]));
+  const seenSlugs = new Set<string>();
+
+  const enriched = dbGuides.map((g) => {
+    seenSlugs.add(g.slug);
+    const canonical = bySlug.get(g.slug);
+    if (!canonical) return g;
+    return {
+      ...canonical,
+      id: g.id,
+      tierRequired: g.tierRequired || canonical.tierRequired,
+    };
+  });
+
+  const missingCanonical = PLAYBOOK_LIBRARY.filter((g) => !seenSlugs.has(g.slug));
+  return [...enriched, ...missingCanonical].sort((a, b) => {
+    if (a.slug === '30-day-starter-plan') return -1;
+    if (b.slug === '30-day-starter-plan') return 1;
+    return a.channelName.localeCompare(b.channelName);
+  });
+}
+
 // Marketing Guides & Resources
 export async function listMarketingGuides(): Promise<MarketingGuide[]> {
   if (isSupabaseConfigured()) {
     const supabase = await getSupabase();
     const { data } = await supabase.from('marketing_guides').select('*').order('channel_name', { ascending: true });
-    return (data || []).map(mapMarketingGuide);
+    return mergePlaybookLibrary((data || []).map(mapMarketingGuide));
   }
   const db = getLocalDb();
   const rows = db.prepare('SELECT * FROM marketing_guides ORDER BY channel_name ASC').all() as Record<string, unknown>[];
-  return rows.map(mapMarketingGuide);
+  return mergePlaybookLibrary(rows.map(mapMarketingGuide));
 }
 
 export async function listResources(): Promise<ResourceItem[]> {

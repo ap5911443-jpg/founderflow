@@ -184,6 +184,11 @@ export interface MarketingGuide {
   commonMistakes: string[];
   performanceMetrics: string[];
   tierRequired: 'starter' | 'pro';
+  freeTools?: string[];
+  paidTools?: string[];
+  sevenDayPlan?: string[];
+  creativeCampaignIdea?: string;
+  importantNote?: string;
 }
 
 export interface MarketingExperiment {

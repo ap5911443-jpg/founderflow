@@ -190,25 +190,38 @@ export default function MarketingPlaybookPage() {
               </div>
             ) : (
               <div className="space-y-5 text-sm">
+                <p className="text-xs sm:text-sm text-zinc-700 leading-relaxed">{selected.overview}</p>
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-4">
-                    <div className="text-xs font-semibold text-zinc-900">Who should use it</div>
+                  <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4">
+                    <div className="text-xs font-semibold text-zinc-900">Best for</div>
                     <p className="mt-1 text-xs text-zinc-600">{selected.whoShouldUse}</p>
                   </div>
-                  <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-4">
+                  <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4">
                     <div className="text-xs font-semibold text-emerald-700">Why it works</div>
                     <p className="mt-1 text-xs text-zinc-600">{selected.whyItWorks}</p>
                   </div>
                 </div>
 
+                {selected.examples.length > 0 && (
+                  <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-4 space-y-1.5">
+                    <div className="text-xs font-semibold text-zinc-900">Practical SaaS Example</div>
+                    <ul className="space-y-1.5 text-xs text-zinc-700">
+                      {selected.examples.map((ex, i) => (
+                        <li key={i} className="leading-relaxed">{ex}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
                 <div>
                   <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-2">
-                    Step-by-step execution
+                    How to start &amp; execute
                   </h3>
                   <ol className="space-y-2">
                     {selected.steps.map((st, idx) => (
                       <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-zinc-700">
-                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-zinc-900 font-mono text-[11px] text-white">
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-zinc-950 font-mono text-[11px] text-white">
                           {idx + 1}
                         </span>
                         <span>{st}</span>
@@ -216,6 +229,19 @@ export default function MarketingPlaybookPage() {
                     ))}
                   </ol>
                 </div>
+
+                {selected.sevenDayPlan && selected.sevenDayPlan.length > 0 && (
+                  <div className="rounded-xl border border-zinc-200 bg-white p-4 space-y-2">
+                    <h3 className="text-xs font-semibold text-zinc-950">7-Day Starting Plan</h3>
+                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-zinc-700">
+                      {selected.sevenDayPlan.map((d) => (
+                        <li key={d} className="rounded-lg bg-zinc-50 px-2.5 py-1.5 border border-zinc-200/70">
+                          {d}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
 
                 {selected.templates.length > 0 && (
                   <div className="space-y-2.5">
@@ -243,10 +269,23 @@ export default function MarketingPlaybookPage() {
                   </div>
                 )}
 
+                {selected.creativeCampaignIdea && (
+                  <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 space-y-1">
+                    <div className="text-xs font-semibold text-zinc-950">Creative Campaign Idea</div>
+                    <p className="text-xs text-zinc-600 leading-relaxed">{selected.creativeCampaignIdea}</p>
+                  </div>
+                )}
+
+                {selected.importantNote && (
+                  <div className="rounded-xl border border-zinc-300 bg-zinc-50 p-4 text-xs text-zinc-700">
+                    <strong className="text-zinc-950">Important:</strong> {selected.importantNote}
+                  </div>
+                )}
+
                 {selected.commonMistakes.length > 0 && (
-                  <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 space-y-1.5">
+                  <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 space-y-1.5">
                     <div className="flex items-center gap-1.5 text-xs font-semibold text-rose-700">
-                      <AlertCircle className="h-3.5 w-3.5" /> Common Mistakes to Avoid
+                      <AlertCircle className="h-3.5 w-3.5" /> Mistakes to Avoid
                     </div>
                     <ul className="list-disc pl-5 space-y-1 text-xs text-rose-800">
                       {selected.commonMistakes.map((m) => <li key={m}>{m}</li>)}
@@ -255,21 +294,40 @@ export default function MarketingPlaybookPage() {
                 )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3.5">
-                    <div className="font-semibold text-zinc-900 mb-1.5">Recommended Tools</div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {selected.recommendedTools.map((t) => (
-                        <span key={t} className="rounded-full bg-white border border-zinc-200 px-2.5 py-0.5 text-zinc-700">{t}</span>
-                      ))}
+                  {selected.freeTools && selected.freeTools.length > 0 ? (
+                    <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3.5">
+                      <div className="font-semibold text-zinc-900 mb-1.5">Free Tools</div>
+                      <ul className="space-y-1 text-zinc-700">
+                        {selected.freeTools.map((t) => <li key={t}>• {t}</li>)}
+                      </ul>
                     </div>
-                  </div>
-                  <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3.5">
-                    <div className="font-semibold text-zinc-900 mb-1.5">Performance Metrics</div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {selected.performanceMetrics.map((m) => (
-                        <span key={m} className="rounded-md bg-white border border-zinc-200 px-2 py-0.5 text-zinc-800">{m}</span>
-                      ))}
+                  ) : (
+                    <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3.5">
+                      <div className="font-semibold text-zinc-900 mb-1.5">Recommended Tools</div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {selected.recommendedTools.map((t) => (
+                          <span key={t} className="rounded-md bg-white border border-zinc-200 px-2 py-0.5 text-zinc-700">{t}</span>
+                        ))}
+                      </div>
                     </div>
+                  )}
+
+                  {selected.paidTools && selected.paidTools.length > 0 ? (
+                    <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3.5">
+                      <div className="font-semibold text-zinc-900 mb-1.5">Paid Tools</div>
+                      <ul className="space-y-1 text-zinc-700">
+                        {selected.paidTools.map((t) => <li key={t}>• {t}</li>)}
+                      </ul>
+                    </div>
+                  ) : null}
+                </div>
+
+                <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 text-xs">
+                  <div className="font-semibold text-zinc-900 mb-1.5">What to Measure</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {selected.performanceMetrics.map((m) => (
+                      <span key={m} className="rounded-md bg-white border border-zinc-200 px-2 py-0.5 text-zinc-800">{m}</span>
+                    ))}
                   </div>
                 </div>
 

@@ -449,33 +449,46 @@ function seedCatalogData(db: DatabaseSync) {
     }
   }
 
-  const guideCount = db.prepare('SELECT COUNT(*) as c FROM marketing_guides').get() as { c: number };
-  if (guideCount.c === 0) {
-    const insertGuide = db.prepare(`
-      INSERT INTO marketing_guides (id, slug, channel_name, category, overview, who_should_use, why_it_works, steps, estimated_cost, difficulty, examples, templates, recommended_tools, useful_links, common_mistakes, performance_metrics, tier_required)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-    for (const g of MARKETING_GUIDES) {
-      insertGuide.run(
-        g.id,
-        g.slug,
-        g.channelName,
-        g.category,
-        g.overview,
-        g.whoShouldUse,
-        g.whyItWorks,
-        JSON.stringify(g.steps),
-        g.estimatedCost,
-        g.difficulty,
-        JSON.stringify(g.examples),
-        JSON.stringify(g.templates),
-        JSON.stringify(g.recommendedTools),
-        JSON.stringify(g.usefulLinks),
-        JSON.stringify(g.commonMistakes),
-        JSON.stringify(g.performanceMetrics),
-        g.tierRequired
-      );
-    }
+  const upsertGuide = db.prepare(`
+    INSERT INTO marketing_guides (id, slug, channel_name, category, overview, who_should_use, why_it_works, steps, estimated_cost, difficulty, examples, templates, recommended_tools, useful_links, common_mistakes, performance_metrics, tier_required)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(slug) DO UPDATE SET
+      channel_name = excluded.channel_name,
+      category = excluded.category,
+      overview = excluded.overview,
+      who_should_use = excluded.who_should_use,
+      why_it_works = excluded.why_it_works,
+      steps = excluded.steps,
+      estimated_cost = excluded.estimated_cost,
+      difficulty = excluded.difficulty,
+      examples = excluded.examples,
+      templates = excluded.templates,
+      recommended_tools = excluded.recommended_tools,
+      useful_links = excluded.useful_links,
+      common_mistakes = excluded.common_mistakes,
+      performance_metrics = excluded.performance_metrics,
+      tier_required = excluded.tier_required
+  `);
+  for (const g of MARKETING_GUIDES) {
+    upsertGuide.run(
+      g.id,
+      g.slug,
+      g.channelName,
+      g.category,
+      g.overview,
+      g.whoShouldUse,
+      g.whyItWorks,
+      JSON.stringify(g.steps),
+      g.estimatedCost,
+      g.difficulty,
+      JSON.stringify(g.examples),
+      JSON.stringify(g.templates),
+      JSON.stringify(g.recommendedTools),
+      JSON.stringify(g.usefulLinks),
+      JSON.stringify(g.commonMistakes),
+      JSON.stringify(g.performanceMetrics),
+      g.tierRequired
+    );
   }
 
   const resourceCount = db.prepare('SELECT COUNT(*) as c FROM resources').get() as { c: number };

@@ -14,10 +14,13 @@ export async function GET() {
 
     const canStarter = hasFeatureAccess(subscription, 'playbook_starter');
     const canPro = hasFeatureAccess(subscription, 'playbook_advanced');
-    const firstStarterId = guides.find((g) => g.tierRequired !== 'pro')?.id ?? guides[0]?.id;
+    const freeSampleId =
+      guides.find((g) => g.slug === '30-day-starter-plan')?.id ??
+      guides.find((g) => g.tierRequired !== 'pro')?.id ??
+      guides[0]?.id;
 
     const sanitized = guides.map((g) => {
-      const isFreeSample = effectivePlan === 'free' && g.id === firstStarterId;
+      const isFreeSample = effectivePlan === 'free' && g.id === freeSampleId;
       const unlocked =
         isFreeSample || (g.tierRequired === 'pro' ? canPro : canStarter);
       if (unlocked) {
@@ -29,6 +32,11 @@ export async function GET() {
         examples: [],
         templates: [],
         commonMistakes: [],
+        freeTools: [],
+        paidTools: [],
+        sevenDayPlan: [],
+        creativeCampaignIdea: undefined,
+        importantNote: undefined,
         locked: true,
         isFreeSample: false,
       };
