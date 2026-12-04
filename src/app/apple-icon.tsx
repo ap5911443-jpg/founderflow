@@ -13,26 +13,34 @@ export default function AppleIcon() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: '#09090b',
-          borderRadius: 36,
+          background: '#18181b',
+          borderRadius: 40,
+          padding: 24,
         }}
       >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: 82,
-            height: 82,
-            borderRadius: 20,
-            background: '#ff5a00',
-            color: '#ffffff',
-            fontSize: 48,
-            fontWeight: 800,
-          }}
+        <svg
+          width="132"
+          height="132"
+          viewBox="0 0 28 28"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
         >
-          F
-        </div>
+          <path
+            d="M5.5 19.5L11.5 13.5L15.5 17L22.5 9"
+            stroke="#ffffff"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M17.5 9H22.5V14"
+            stroke="#ffffff"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle cx="22.5" cy="9" r="2.1" fill="#ff5a00" />
+        </svg>
       </div>
     ),
     { ...size }
