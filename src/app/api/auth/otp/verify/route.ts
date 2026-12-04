@@ -11,6 +11,7 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 const verifyOtpSchema = z.object({
   email: z.string().email('Please enter a valid email address.'),
   code: z.string().trim().min(4, 'Enter the verification code.').max(12),
+  fullName: z.string().trim().max(120).optional(),
 });
 
 export async function POST(req: Request) {
@@ -26,6 +27,7 @@ export async function POST(req: Request) {
 
     const email = parsed.data.email.trim().toLowerCase();
     const code = parsed.data.code.trim();
+    const fullName = parsed.data.fullName?.trim();
 
     if (isSupabaseConfigured()) {
       const supabase = await createSupabaseServerClient();
@@ -48,9 +50,16 @@ export async function POST(req: Request) {
 
       const { data: profile } = await supabase
         .from('profiles')
-        .select('onboarding_completed, role')
+        .select('onboarding_completed, role, full_name')
         .eq('id', data.user.id)
         .maybeSingle();
+
+      if (fullName && (!profile?.full_name || profile.full_name.trim() === '')) {
+        await supabase
+          .from('profiles')
+          .update({ full_name: fullName, updated_at: new Date().toISOString() })
+          .eq('id', data.user.id);
+      }
 
       return NextResponse.json({
         user: {

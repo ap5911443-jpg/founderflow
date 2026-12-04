@@ -26,6 +26,13 @@ export default function LoginPage() {
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
 
   useEffect(() => {
+    const paramError = new URLSearchParams(window.location.search).get('error');
+    if (paramError) {
+      setError(paramError);
+    }
+  }, []);
+
+  useEffect(() => {
     if (resendSeconds <= 0) return;
     const timer = setInterval(() => {
       setResendSeconds((s) => (s > 0 ? s - 1 : 0));

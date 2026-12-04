@@ -312,7 +312,7 @@ export function localCompletePasswordReset(token: string, newPassword: string): 
   return true;
 }
 
-export function localCreateEmailOtp(email: string): string {
+export function localCreateEmailOtp(email: string, fullName?: string): string {
   const db = getLocalDb();
   const normalizedEmail = email.trim().toLowerCase();
   const now = new Date().toISOString();
@@ -321,15 +321,17 @@ export function localCreateEmailOtp(email: string): string {
   const otpPayload = `otp:${code}:${expiresAt}`;
 
   const existing = db
-    .prepare('SELECT id FROM profiles WHERE email = ?')
-    .get(normalizedEmail) as { id: string } | undefined;
+    .prepare('SELECT id, full_name FROM profiles WHERE email = ?')
+    .get(normalizedEmail) as { id: string; full_name: string } | undefined;
 
   if (existing) {
-    db.prepare('UPDATE profiles SET verification_token = ?, updated_at = ? WHERE id = ?').run(
-      otpPayload,
-      now,
-      existing.id
-    );
+    const updatedName =
+      fullName && fullName.trim() && !existing.full_name
+        ? fullName.trim()
+        : existing.full_name;
+    db.prepare(
+      'UPDATE profiles SET verification_token = ?, full_name = ?, updated_at = ? WHERE id = ?'
+    ).run(otpPayload, updatedName, now, existing.id);
     return code;
   }
 
@@ -342,7 +344,10 @@ export function localCreateEmailOtp(email: string): string {
       ? 'admin'
       : 'founder';
 
-  const derivedName = normalizedEmail.split('@')[0]?.replace(/[._-]+/g, ' ') || 'Founder';
+  const derivedName =
+    fullName?.trim() ||
+    normalizedEmail.split('@')[0]?.replace(/[._-]+/g, ' ') ||
+    'Founder';
   const passwordHash = hashPassword(crypto.randomBytes(24).toString('hex'));
 
   db.prepare(
