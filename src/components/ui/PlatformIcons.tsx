@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import {
   Rocket,
   Globe,
@@ -17,6 +17,7 @@ export function PlatformBadgeIcon({
   logoKey: string;
   className?: string;
 }) {
+  const igGradId = useId();
   switch (logoKey) {
     case 'product-hunt':
       return (
@@ -151,15 +152,27 @@ export function PlatformBadgeIcon({
       return (
         <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
           <defs>
-            <linearGradient id="igGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#FD5949" />
-              <stop offset="50%" stopColor="#D6249F" />
-              <stop offset="100%" stopColor="#285AEB" />
-            </linearGradient>
+            <radialGradient id={igGradId} cx="30%" cy="107%" r="150%">
+              <stop offset="0%" stopColor="#FDF497" />
+              <stop offset="5%" stopColor="#FDF497" />
+              <stop offset="45%" stopColor="#FD5949" />
+              <stop offset="60%" stopColor="#D6249F" />
+              <stop offset="90%" stopColor="#285AEB" />
+            </radialGradient>
           </defs>
-          <rect x="2" y="2" width="20" height="20" rx="5.5" fill="url(#igGrad)" />
-          <circle cx="12" cy="12" r="4.2" fill="none" stroke="#FFFFFF" strokeWidth="1.8" />
-          <circle cx="17.2" cy="6.8" r="1.2" fill="#FFFFFF" />
+          <rect x="1.5" y="1.5" width="21" height="21" rx="5.8" fill={`url(#${igGradId})`} />
+          <rect
+            x="5.3"
+            y="5.3"
+            width="13.4"
+            height="13.4"
+            rx="3.9"
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth="1.65"
+          />
+          <circle cx="12" cy="12" r="3.25" fill="none" stroke="#FFFFFF" strokeWidth="1.65" />
+          <circle cx="15.8" cy="8.2" r="0.95" fill="#FFFFFF" />
         </svg>
       );
     case 'email':
