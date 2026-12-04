@@ -175,7 +175,65 @@ async function syncPolar(
   });
 
   if (!res.ok) {
-    return { ok: false, summary: `Polar API returned HTTP ${res.status}. Verify your token & environment.` };
+    // Fallback to Polar orders endpoint if subscriptions:read was omitted but orders:read is granted
+    if (res.status === 403) {
+      const ordersRes = await fetch(`${baseUrl}/orders/?limit=100`, {
+        headers: { Authorization: `Bearer ${token}` },
+        signal: AbortSignal.timeout(10000),
+      });
+      if (ordersRes.ok) {
+        type PolarOrder = { customer_id?: string; total_amount?: number; net_amount?: number };
+        const ordersJson = (await ordersRes.json()) as { items?: PolarOrder[] };
+        const orders = ordersJson.items || [];
+        const uniqueCustomers = new Set(orders.map((o) => o.customer_id).filter(Boolean));
+        const totalRevenueCents = orders.reduce(
+          (sum, o) => sum + (typeof o.net_amount === 'number' ? o.net_amount : o.total_amount || 0),
+          0
+        );
+        const totalCustomers = uniqueCustomers.size || orders.length;
+        const snapshot = await createAnalyticsSnapshot(integration.userId, {
+          startupId,
+          recordedDate: new Date().toISOString().slice(0, 10),
+          sourceLabel: 'Polar Orders Sync',
+          totalCustomers,
+          activeUsers: totalCustomers,
+          newSignups: totalCustomers,
+          mrrCents: totalRevenueCents,
+          churnRate: 0,
+          cacCents: 0,
+          ltvCents: totalCustomers > 0 ? Math.round(totalRevenueCents / totalCustomers) : 0,
+          conversionRate: 0,
+          retentionRate: 100,
+          notes: `Synced ${orders.length} order(s) from Polar (orders:read fallback)`,
+        });
+        return {
+          ok: true,
+          summary: `Synced ${orders.length} Polar order(s), $${(totalRevenueCents / 100).toFixed(2)} revenue`,
+          snapshot,
+        };
+      }
+    }
+
+    let detail = '';
+    try {
+      const errJson = (await res.json()) as { detail?: unknown; error?: unknown };
+      if (typeof errJson.detail === 'string') detail = errJson.detail;
+      else if (typeof errJson.error === 'string') detail = errJson.error;
+    } catch {
+      // Ignore parse failures
+    }
+
+    if (res.status === 403) {
+      return {
+        ok: false,
+        summary: `Polar rejected token (HTTP 403${detail ? `: ${detail}` : ''}). Enable subscriptions:read (or orders:read) scope on the token and verify Production vs Sandbox.`,
+      };
+    }
+
+    return {
+      ok: false,
+      summary: `Polar API returned HTTP ${res.status}${detail ? `: ${detail}` : ''}. Verify your token & environment.`,
+    };
   }
 
   type PolarSub = {

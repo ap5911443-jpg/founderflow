@@ -39,7 +39,8 @@ export const INTEGRATION_PROVIDERS: ProviderDefinition[] = [
     id: 'polar',
     name: 'Polar',
     scope: 'both',
-    summary: 'Sync live MRR, subscribers, past-due alerts, and retention from Polar.',
+    summary:
+      'Sync live MRR, subscribers, and retention from Polar. Required token scopes: subscriptions:read (or orders:read).',
     supportsLiveMetricSync: true,
     fields: [
       {
@@ -66,7 +67,8 @@ export const INTEGRATION_PROVIDERS: ProviderDefinition[] = [
     id: 'posthog',
     name: 'PostHog',
     scope: 'analytics',
-    summary: 'Verify project access and sync tracked active persons and event volume.',
+    summary:
+      'Verify project access and sync tracked active persons using a Personal API Key (phx_..., not phc_...).',
     supportsLiveMetricSync: true,
     fields: [
       {
