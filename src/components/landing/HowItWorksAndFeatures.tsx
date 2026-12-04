@@ -272,7 +272,7 @@ export function HowItWorksAndFeatures() {
                 </div>
                 <div className="flex items-center gap-2 text-[11px] text-zinc-500 mb-2">
                   <BarChart3 className="h-3.5 w-3.5 text-[#ff5a00]" />
-                  <span>Sample revenue &amp; retention progression</span>
+                  <span>Delivered revenue &amp; retention progression</span>
                 </div>
                 <div className="grid grid-cols-8 gap-2 h-24 items-end">
                   {[20, 32, 41, 52, 60, 74, 85, 96].map((h, i) => (

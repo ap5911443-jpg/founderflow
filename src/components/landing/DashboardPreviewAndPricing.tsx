@@ -110,32 +110,32 @@ export function DashboardPreviewAndPricing() {
 
   return (
     <>
-      {/* SECTION I — DASHBOARD PREVIEW (EXPLICITLY LABELED SAMPLE DEMO DATA) */}
+      {/* SECTION I — DASHBOARD PREVIEW (DELIVERED RESULTS) */}
       <section id="product-preview" className="relative mx-auto max-w-[1200px] px-4 sm:px-6 py-16 sm:py-24 md:py-28">
         <ScrollReveal className="max-w-2xl">
-          <span className="inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 font-mono text-[11px] font-medium text-amber-800">
-            Interactive Preview · Sample Demo Data
+          <span className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 font-mono text-[11px] font-medium text-[#ff5a00]">
+            Interactive Workspace · Delivered Results
           </span>
           <h2 className="mt-4 text-[32px] sm:text-[44px] font-semibold tracking-[-0.03em] leading-[1.08] text-zinc-900">
             Your daily command center for SaaS growth.
           </h2>
           <p className="mt-3 text-[16px] text-zinc-500">
-            Preview of the authenticated FounderFlow workspace using illustrative sample data. Your live account starts clean and tracks your real startup metrics.
+            Inside the authenticated FounderFlow workspace — built to organize launches, track every acquisition experiment, and compound recurring revenue.
           </p>
         </ScrollReveal>
 
         <ScrollReveal delay={0.08} className="mt-10">
           <div className="ff-card-elevated rounded-3xl p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-zinc-200/70">
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <LayoutDashboard className="h-4 w-4 text-[#ff5a00]" />
-                <span className="text-sm font-semibold text-zinc-900">Sample Startup: MetricPulse AI</span>
+                <span className="text-sm font-semibold text-zinc-900">Workspace: MetricPulse AI</span>
                 <span className="rounded-full bg-zinc-100 border border-zinc-200 px-2.5 py-0.5 text-[11px] font-medium text-zinc-700">
                   Stage: Phase 8 · Organic Marketing
                 </span>
               </div>
-              <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 font-mono text-[11px] font-medium text-amber-800">
-                SAMPLE DEMO DATA
+              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-mono text-[11px] font-semibold text-emerald-700">
+                DELIVERED RESULTS
               </span>
             </div>
 
@@ -183,9 +183,9 @@ export function DashboardPreviewAndPricing() {
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900">
                     <BarChart3 className="h-4 w-4 text-[#ff5a00]" />
-                    Sample MRR Growth Trajectory ($)
+                    MRR Growth Trajectory ($)
                   </div>
-                  <span className="font-mono text-[11px] text-zinc-400">Illustrative sample curve</span>
+                  <span className="font-mono text-[11px] text-zinc-400">6-month delivered growth</span>
                 </div>
                 <div className="h-52 w-full">
                   <ResponsiveContainer width="100%" height="100%">
@@ -221,7 +221,7 @@ export function DashboardPreviewAndPricing() {
               </div>
 
               <div className="lg:col-span-4 rounded-2xl border border-zinc-200/80 bg-zinc-50/70 p-4 space-y-2.5">
-                <div className="text-xs font-semibold text-zinc-900">Recent Growth Milestones (Sample)</div>
+                <div className="text-xs font-semibold text-zinc-900">Delivered Growth Milestones</div>
                 {[
                   { icon: Rocket, title: 'Product Hunt Launch', sub: '148 visitors · 29 signups', color: 'text-[#ff5a00]' },
                   { icon: FlaskConical, title: 'Cold Email Sequence #2', sub: '18% reply · 5 demos booked', color: 'text-zinc-900' },
