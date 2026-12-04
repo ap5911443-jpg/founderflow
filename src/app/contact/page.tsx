@@ -47,7 +47,7 @@ export default function ContactPage() {
           <h1 className="text-3xl font-semibold tracking-tight text-zinc-900">Contact FounderFlow</h1>
           <p className="mt-2 text-sm text-zinc-500">
             Questions about plans, billing, partnerships, or onboarding? Reach us at{' '}
-            <span className="font-medium text-zinc-900">support@founderflow.app</span> or send a note below.
+            <span className="font-medium text-zinc-900">support@founder-flow.in</span> or send a note below.
           </p>
 
           {submitted ? (

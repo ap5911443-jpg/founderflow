@@ -7,11 +7,11 @@ export function isEmailProviderConfigured(): boolean {
 }
 
 export function getSupportEmail(): string {
-  return (process.env.SUPPORT_EMAIL || 'support@founderflow.app').trim();
+  return (process.env.SUPPORT_EMAIL || 'support@founder-flow.in').trim();
 }
 
 export function getFromEmail(): string {
-  return (process.env.EMAIL_FROM || 'FounderFlow <noreply@founderflow.app>').trim();
+  return (process.env.EMAIL_FROM || 'FounderFlow <noreply@founder-flow.in>').trim();
 }
 
 export function signUnsubscribeToken(userId: string): string {

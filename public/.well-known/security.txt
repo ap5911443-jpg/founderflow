@@ -1,4 +1,4 @@
-Contact: https://founderflow.app/contact
+Contact: https://founder-flow.in/contact
 Expires: 2027-12-31T23:59:59.000Z
 Preferred-Languages: en
-Policy: https://founderflow.app/privacy
+Policy: https://founder-flow.in/privacy

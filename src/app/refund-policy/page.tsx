@@ -18,7 +18,7 @@ export default function RefundPolicyPage() {
             You can cancel your FounderFlow Starter or Pro subscription anytime from Dashboard → Billing or via the Stripe Customer Portal. Cancellations take effect at the end of your current billing period so you retain access through the time already paid.
           </p>
           <p>
-            If you experience a billing error, duplicate charge, or would like to request a refund within 7 days of an initial subscription purchase, contact support@founderflow.app with your account email and invoice reference.
+            If you experience a billing error, duplicate charge, or would like to request a refund within 7 days of an initial subscription purchase, contact support@founder-flow.in with your account email and invoice reference.
           </p>
         </div>
       </main>
