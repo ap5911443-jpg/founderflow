@@ -311,3 +311,103 @@ export function localCompletePasswordReset(token: string, newPassword: string): 
   ).run(hash, new Date().toISOString(), row.id);
   return true;
 }
+
+export function localCreateEmailOtp(email: string): string {
+  const db = getLocalDb();
+  const normalizedEmail = email.trim().toLowerCase();
+  const now = new Date().toISOString();
+  const code = String(crypto.randomInt(100000, 1000000));
+  const expiresAt = Date.now() + 15 * 60 * 1000;
+  const otpPayload = `otp:${code}:${expiresAt}`;
+
+  const existing = db
+    .prepare('SELECT id FROM profiles WHERE email = ?')
+    .get(normalizedEmail) as { id: string } | undefined;
+
+  if (existing) {
+    db.prepare('UPDATE profiles SET verification_token = ?, updated_at = ? WHERE id = ?').run(
+      otpPayload,
+      now,
+      existing.id
+    );
+    return code;
+  }
+
+  const userId = crypto.randomUUID();
+  const subId = crypto.randomUUID();
+  const bootstrapAdmin = process.env.ADMIN_BOOTSTRAP_EMAIL?.toLowerCase();
+  const userCountRow = db.prepare('SELECT COUNT(*) as c FROM profiles').get() as { c: number };
+  const resolvedRole: UserRole =
+    (bootstrapAdmin && normalizedEmail === bootstrapAdmin) || userCountRow.c === 0
+      ? 'admin'
+      : 'founder';
+
+  const derivedName = normalizedEmail.split('@')[0]?.replace(/[._-]+/g, ' ') || 'Founder';
+  const passwordHash = hashPassword(crypto.randomBytes(24).toString('hex'));
+
+  db.prepare(
+    `INSERT INTO profiles (id, email, password_hash, email_verified, verification_token, full_name, role, onboarding_completed, notifications_enabled, created_at, updated_at)
+     VALUES (?, ?, ?, 0, ?, ?, ?, 0, 1, ?, ?)`
+  ).run(userId, normalizedEmail, passwordHash, otpPayload, derivedName, resolvedRole, now, now);
+
+  db.prepare(
+    `INSERT INTO subscriptions (id, user_id, plan, billing_interval, status, cancel_at_period_end, created_at, updated_at)
+     VALUES (?, ?, 'free', 'month', 'inactive', 0, ?, ?)`
+  ).run(subId, userId, now, now);
+
+  return code;
+}
+
+export function localVerifyEmailOtp(
+  email: string,
+  code: string
+): {
+  id: string;
+  email: string;
+  role: UserRole;
+  onboardingCompleted: boolean;
+} {
+  const db = getLocalDb();
+  const normalizedEmail = email.trim().toLowerCase();
+  const row = db
+    .prepare('SELECT id, email, verification_token, role, onboarding_completed FROM profiles WHERE email = ?')
+    .get(normalizedEmail) as
+    | {
+        id: string;
+        email: string;
+        verification_token: string | null;
+        role: string;
+        onboarding_completed: number;
+      }
+    | undefined;
+
+  if (!row || !row.verification_token || !row.verification_token.startsWith('otp:')) {
+    throw new AuthError('Invalid or expired verification code.', 401);
+  }
+
+  const [, expectedCode, expiresStr] = row.verification_token.split(':');
+  const expiresAt = Number(expiresStr);
+  if (!expectedCode || !Number.isFinite(expiresAt) || expiresAt < Date.now()) {
+    throw new AuthError('Verification code has expired. Please request a new one.', 401);
+  }
+
+  const providedBuf = Buffer.from(code.trim());
+  const expectedBuf = Buffer.from(expectedCode);
+  if (
+    providedBuf.length !== expectedBuf.length ||
+    !crypto.timingSafeEqual(providedBuf, expectedBuf)
+  ) {
+    throw new AuthError('Incorrect verification code.', 401);
+  }
+
+  db.prepare(
+    'UPDATE profiles SET email_verified = 1, verification_token = NULL, updated_at = ? WHERE id = ?'
+  ).run(new Date().toISOString(), row.id);
+
+  return {
+    id: row.id,
+    email: row.email,
+    role: row.role === 'admin' ? 'admin' : 'founder',
+    onboardingCompleted: row.onboarding_completed === 1,
+  };
+}

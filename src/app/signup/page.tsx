@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Loader2, Lock, Mail, User } from 'lucide-react';
 import { AuthCardShell } from '@/components/auth/AuthCardShell';
+import { PlatformBadgeIcon } from '@/components/ui/PlatformIcons';
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -147,8 +148,9 @@ export default function SignUpPage() {
       <button
         type="button"
         onClick={handleGoogleSignup}
-        className="w-full inline-flex items-center justify-center gap-2.5 rounded-full border border-zinc-200 bg-white px-4 py-2.5 text-sm font-medium text-zinc-800 hover:bg-zinc-50 transition-colors cursor-pointer"
+        className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-medium text-zinc-800 hover:bg-zinc-50 transition-colors cursor-pointer"
       >
+        <PlatformBadgeIcon logoKey="google" className="h-4.5 w-4.5" />
         Sign up with Google
       </button>
 

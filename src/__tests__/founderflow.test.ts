@@ -5,8 +5,10 @@ import { POST as polarWebhookPOST } from '@/app/api/webhooks/polar/route';
 import {
   localAuthenticateUser,
   localCompletePasswordReset,
+  localCreateEmailOtp,
   localCreatePasswordResetToken,
   localSignUpUser,
+  localVerifyEmailOtp,
   localVerifyEmailToken,
   signSessionToken,
   verifySessionToken,
@@ -66,6 +68,13 @@ describe('FounderFlow Core Platform Tests', () => {
     expect(resetToken).toBeTruthy();
     expect(localCompletePasswordReset(resetToken!, 'NewStrongPass99!')).toBe(true);
     expect(() => localAuthenticateUser('alice@saas.io', 'NewStrongPass99!')).not.toThrow();
+
+    const otpCode = localCreateEmailOtp('otpfounder@founderflow.test');
+    expect(otpCode).toMatch(/^\d{6}$/);
+    expect(() => localVerifyEmailOtp('otpfounder@founderflow.test', '000000')).toThrow();
+    const otpUser = localVerifyEmailOtp('otpfounder@founderflow.test', otpCode);
+    expect(otpUser.email).toBe('otpfounder@founderflow.test');
+    expect(otpUser.onboardingCompleted).toBe(false);
   });
 
   it('seeds 14-phase roadmap on onboarding, supports task creation/completion, and enforces user data isolation', async () => {
