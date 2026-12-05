@@ -13,6 +13,7 @@ import {
 } from 'recharts';
 import { UpgradePromptCard } from '@/components/dashboard/UpgradePromptCard';
 import { ToolIntegrationsPanel } from '@/components/dashboard/ToolIntegrationsPanel';
+import { PostHogOverviewSection } from '@/components/analytics/PostHogOverviewSection';
 import { formatCurrencyCents, formatDateShort } from '@/lib/utils';
 import type { AnalyticsSnapshot } from '@/types/domain';
 
@@ -21,6 +22,7 @@ export default function AnalyticsPage() {
   const [locked, setLocked] = useState(false);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [posthogRefreshKey, setPosthogRefreshKey] = useState(0);
 
   const [recordedDate, setRecordedDate] = useState(new Date().toISOString().slice(0, 10));
   const [totalCustomers, setTotalCustomers] = useState('0');
@@ -119,6 +121,7 @@ export default function AnalyticsPage() {
       <ToolIntegrationsPanel
         scope="analytics"
         onDataSynced={(result) => {
+          setPosthogRefreshKey((k) => k + 1);
           if (result.snapshot) {
             setSnapshots((prev) =>
               [...prev, result.snapshot!].sort((a, b) => a.recordedDate.localeCompare(b.recordedDate))
@@ -126,6 +129,8 @@ export default function AnalyticsPage() {
           }
         }}
       />
+
+      <PostHogOverviewSection refreshTrigger={posthogRefreshKey} />
 
       {latest && (
         <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 px-4 py-2.5 flex items-center justify-between text-xs text-zinc-600">

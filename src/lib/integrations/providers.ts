@@ -68,7 +68,7 @@ export const INTEGRATION_PROVIDERS: ProviderDefinition[] = [
     name: 'PostHog',
     scope: 'analytics',
     summary:
-      'Connect with a Personal API Key (phx_...) + Project ID to sync users, or verify a Project Key (phc_...).',
+      'Connect with a Personal API Key (phx_..., query:read scope) + Project ID to load live Product Analytics Overview charts, or verify a Project Key (phc_...).',
     supportsLiveMetricSync: true,
     fields: [
       {

@@ -9,10 +9,10 @@ import {
 import {
   buildDirectoryPackets,
   isSafeWebhookUrl,
+  launchKitPayloadSchema,
   upsertLaunchKit,
 } from '@/lib/db/launch-kit-repository';
 import { listLaunchPlatforms, upsertUserLaunchSubmission } from '@/lib/db/repository';
-import { launchKitPayloadSchema } from '@/app/api/directory/launch-kit/route';
 import type { UserLaunchSubmission } from '@/types/domain';
 
 const launchBlastSchema = z.object({

@@ -157,14 +157,14 @@ export function HowItWorksAndFeatures() {
                   FEATURE 06
                 </span>
                 <h3 className="text-[28px] sm:text-[32px] font-semibold tracking-[-0.025em] text-zinc-900">
-                  Growth analytics
+                  Growth &amp; PostHog analytics
                 </h3>
                 <p className="text-[15.5px] text-zinc-500 leading-relaxed">
-                  Log and visualize your MRR, ARR, churn, CAC, LTV, conversion rate, and retention trends with complete source transparency and retention workflows.
+                  Combine live PostHog Product Analytics Overview (active users, sessions, duration, top pages &amp; events) with Stripe/Polar MRR, ARR, churn, CAC, LTV, and retention tracking.
                 </p>
                 <div className="flex items-center gap-2 text-xs text-zinc-600">
                   <Users className="h-4 w-4 text-[#ff5a00]" />
-                  <span>Built-in customer retention playbooks included in Pro</span>
+                  <span>Live PostHog queries &amp; customer retention playbooks included in Pro</span>
                 </div>
               </div>
             </div>

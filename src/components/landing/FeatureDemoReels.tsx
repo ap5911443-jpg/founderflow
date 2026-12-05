@@ -710,19 +710,25 @@ export function ExperimentsDemoReel() {
 
 const ANALYTICS_FRAMES = [
   {
-    source: 'Stripe Live Sync',
-    mrr: '$3,420',
-    arr: '$41.0k',
-    ratio: '4.8x',
-    retention: '93.1%',
-    bars: [22, 30, 38, 46, 55, 68, 76, 84],
+    source: 'PostHog Live Overview',
+    kpis: [
+      { k: 'Active Users', v: '184', c: 'text-zinc-900' },
+      { k: 'Sessions', v: '312', c: 'text-zinc-900' },
+      { k: 'Avg Duration', v: '14m 20s', c: 'text-[#ff5a00]' },
+      { k: 'Avg. DAU', v: '46', c: 'text-emerald-600' },
+    ],
+    caption: 'Hourly active users, sessions & top pages from PostHog',
+    bars: [28, 36, 42, 34, 58, 72, 86, 94],
   },
   {
     source: 'Stripe + Polar Live Sync',
-    mrr: '$4,280',
-    arr: '$51.3k',
-    ratio: '5.4x',
-    retention: '94.8%',
+    kpis: [
+      { k: 'MRR', v: '$4,280', c: 'text-zinc-900' },
+      { k: 'ARR', v: '$51.3k', c: 'text-zinc-900' },
+      { k: 'LTV : CAC', v: '5.4x', c: 'text-[#ff5a00]' },
+      { k: 'Retention', v: '94.8%', c: 'text-emerald-600' },
+    ],
+    caption: 'Synced MRR & retention progression',
     bars: [24, 34, 43, 52, 62, 74, 86, 96],
   },
 ];
@@ -753,12 +759,7 @@ export function AnalyticsDemoReel() {
 
       <div className="p-5">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-          {[
-            { k: 'MRR', v: frame.mrr, c: 'text-zinc-900' },
-            { k: 'ARR', v: frame.arr, c: 'text-zinc-900' },
-            { k: 'LTV : CAC', v: frame.ratio, c: 'text-[#ff5a00]' },
-            { k: 'Retention', v: frame.retention, c: 'text-emerald-600' },
-          ].map((m) => (
+          {frame.kpis.map((m) => (
             <div key={m.k} className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-3">
               <div className="text-[10px] font-mono text-zinc-500">{m.k}</div>
               <div className={`mt-1 text-base font-bold ${m.c}`}>{m.v}</div>
@@ -768,7 +769,7 @@ export function AnalyticsDemoReel() {
 
         <div className="flex items-center gap-2 text-[11px] text-zinc-500 mb-2">
           <BarChart3 className="h-3.5 w-3.5 text-[#ff5a00]" />
-          <span>Synced MRR &amp; retention progression</span>
+          <span>{frame.caption}</span>
         </div>
 
         <div className="grid grid-cols-8 gap-2 h-24 items-end">

@@ -35,6 +35,11 @@ import {
   upsertToolIntegration,
 } from '@/lib/db/integrations-repository';
 import {
+  calcDeltaPct,
+  fetchPostHogProductOverview,
+  formatDurationSeconds,
+} from '@/lib/analytics/posthog-overview';
+import {
   buildDirectoryPackets,
   getLaunchKitByUserId,
   isSafeWebhookUrl,
@@ -719,5 +724,45 @@ describe('FounderFlow Core Platform Tests', () => {
     expect(isSafeWebhookUrl('http://127.0.0.1/hook').ok).toBe(false);
     expect(isSafeWebhookUrl('http://169.254.169.254/latest').ok).toBe(false);
     expect(isSafeWebhookUrl('https://10.0.0.5/hook').ok).toBe(false);
+  });
+
+  it('computes PostHog overview helpers and handles unconfigured/project-key-only states honestly', async () => {
+    expect(formatDurationSeconds(1540)).toBe('25m 40s');
+    expect(formatDurationSeconds(45)).toBe('45s');
+    expect(formatDurationSeconds(3720)).toBe('1h 2m');
+
+    expect(calcDeltaPct(5, 28)).toBe(-82.1);
+    expect(calcDeltaPct(1540, 260)).toBe(492.3);
+    expect(calcDeltaPct(5, 0)).toBe(100);
+    expect(calcDeltaPct(0, 0)).toBe(0);
+
+    const user = localSignUpUser({
+      email: 'ph-overview@founderflow.test',
+      password: 'Password123!',
+      fullName: 'PostHog User',
+    }).profile;
+
+    delete process.env.POSTHOG_PERSONAL_API_KEY;
+    delete process.env.POSTHOG_PROJECT_ID;
+
+    const emptyOverview = await fetchPostHogProductOverview(user.id, 'today');
+    expect(emptyOverview.connected).toBe(false);
+    expect(emptyOverview.series).toEqual([]);
+
+    await upsertToolIntegration(user.id, {
+      startupId: null,
+      provider: 'posthog',
+      scope: 'analytics',
+      label: 'PostHog',
+      credentials: { apiKey: 'phc_test_project_token_1234', host: 'https://us.posthog.com' },
+      status: 'connected',
+      lastSyncedAt: null,
+      lastSyncSummary: '',
+    });
+
+    const phcOverview = await fetchPostHogProductOverview(user.id, '7d');
+    expect(phcOverview.connected).toBe(true);
+    expect(phcOverview.hasProjectKeyOnly).toBe(true);
+    expect(phcOverview.error).toContain('phx_...');
   });
 });
