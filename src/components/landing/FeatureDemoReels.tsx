@@ -13,6 +13,7 @@ import {
   FlaskConical,
   Globe,
   MousePointer2,
+  Rocket,
   Search,
   Sparkles,
   UserCheck,
@@ -249,20 +250,26 @@ export function DirectoryDemoReel() {
   const [manualQuery, setManualQuery] = useState<string | null>(null);
   const [stepIdx, setStepIdx] = useState(0);
   const [submittedDemo, setSubmittedDemo] = useState(false);
+  const [blastTriggered, setBlastTriggered] = useState(false);
 
   useEffect(() => {
     if (shouldReduceMotion || manualQuery !== null) return;
     const timer = setInterval(() => {
       setStepIdx((prev) => (prev + 1) % DIRECTORY_DEMO_QUERIES.length);
-    }, 3000);
+    }, 3400);
     return () => clearInterval(timer);
   }, [shouldReduceMotion, manualQuery]);
 
   useEffect(() => {
     if (shouldReduceMotion || manualQuery !== null) return;
     setSubmittedDemo(false);
-    const subTimer = setTimeout(() => setSubmittedDemo(true), 1500);
-    return () => clearTimeout(subTimer);
+    setBlastTriggered(false);
+    const blastTimer = setTimeout(() => setBlastTriggered(true), 950);
+    const subTimer = setTimeout(() => setSubmittedDemo(true), 1550);
+    return () => {
+      clearTimeout(blastTimer);
+      clearTimeout(subTimer);
+    };
   }, [stepIdx, shouldReduceMotion, manualQuery]);
 
   const activeQuery = manualQuery !== null ? manualQuery : DIRECTORY_DEMO_QUERIES[stepIdx].query;
@@ -282,16 +289,38 @@ export function DirectoryDemoReel() {
             <span className="h-2.5 w-2.5 rounded-full bg-zinc-300" />
             <span className="h-2.5 w-2.5 rounded-full bg-zinc-300" />
           </div>
-          <span className="ml-1 font-mono text-[11px] text-zinc-500">directory.founderflow</span>
+          <span className="ml-1 font-mono text-[11px] text-zinc-500">directory.founderflow/launch-kit</span>
         </div>
-        <span className="inline-flex items-center gap-1 rounded-md bg-white border border-zinc-200 px-2 py-0.5 text-[10px] font-medium text-zinc-600">
-          <Sparkles className="h-2.5 w-2.5 text-[#ff5a00]" />
-          {manualQuery !== null ? 'Custom filter' : DIRECTORY_DEMO_QUERIES[stepIdx].label}
-        </span>
+        <button
+          type="button"
+          onClick={() => {
+            setBlastTriggered(true);
+            setSubmittedDemo(true);
+          }}
+          className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[10px] font-semibold transition-colors cursor-pointer ${
+            blastTriggered
+              ? 'bg-[#ff5a00] text-white'
+              : 'bg-zinc-950 text-white hover:bg-zinc-800'
+          }`}
+        >
+          <Rocket className="h-2.5 w-2.5" />
+          {blastTriggered ? '1-Click Launched All (15+)' : '1-Click Launch All'}
+        </button>
       </div>
 
-      <div className="p-5 sm:p-6 space-y-3.5 min-h-[290px] flex flex-col justify-between">
+      <div className="p-5 sm:p-6 space-y-3.5 min-h-[300px] flex flex-col justify-between">
         <div className="space-y-3">
+          {/* Compact Saved Launch Kit Pill Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-orange-200/70 bg-orange-50/50 px-3 py-2 text-[11px]">
+            <div className="flex items-center gap-1.5 text-zinc-800 font-medium">
+              <Sparkles className="h-3.5 w-3.5 text-[#ff5a00] shrink-0" />
+              <span>Kit: Tagline · 4 Features · 3 Images · Demo Video</span>
+            </div>
+            <span className="font-mono text-[10px] font-semibold text-[#c2410c]">
+              {submittedDemo ? 'Packets Dispatched' : 'Ready to blast'}
+            </span>
+          </div>
+
           {/* Interactive Search Input */}
           <div className="relative">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400" />
@@ -328,13 +357,13 @@ export function DirectoryDemoReel() {
               className="space-y-2"
             >
               {filteredDir.map((lp, idx) => {
-                const isActionRow = idx === 0 && submittedDemo && manualQuery === null;
+                const isActionRow = (submittedDemo && manualQuery === null) || (blastTriggered && idx < 4);
                 return (
                   <motion.div
                     key={lp.id}
                     layout
                     className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 transition-colors ${
-                      isActionRow
+                      isActionRow && idx === 0
                         ? 'border-zinc-900 bg-zinc-50'
                         : 'border-zinc-200/70 bg-white'
                     }`}
@@ -357,7 +386,7 @@ export function DirectoryDemoReel() {
                       >
                         {isActionRow ? (
                           <>
-                            <Check className="h-2.5 w-2.5" /> Submitted
+                            <Check className="h-2.5 w-2.5" /> {idx === 0 ? 'Submitted' : 'Packet Ready'}
                           </>
                         ) : (
                           lp.pricingType
@@ -378,9 +407,9 @@ export function DirectoryDemoReel() {
         <div className="pt-3 border-t border-zinc-100 flex items-center justify-between text-[11px] text-zinc-400">
           <span className="inline-flex items-center gap-1.5">
             <Globe className="h-3 w-3 text-zinc-400" />
-            15+ Launch Platforms &amp; Playbooks
+            1-Click Kit across 15+ Launch Platforms
           </span>
-          <span className="font-mono">3 Free Preview</span>
+          <span className="font-mono">UTM + Webhook Ready</span>
         </div>
       </div>
     </div>

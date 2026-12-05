@@ -10,10 +10,12 @@ import {
   ExternalLink,
   Loader2,
   Lock,
+  Rocket,
   Search,
   Star,
   X,
 } from 'lucide-react';
+import { OneClickLaunchBlast } from '@/components/directory/OneClickLaunchBlast';
 import { UpgradePromptCard } from '@/components/dashboard/UpgradePromptCard';
 import { PlatformBadgeIcon } from '@/components/ui/PlatformIcons';
 import {
@@ -34,7 +36,7 @@ import type {
   UserLaunchSubmission,
 } from '@/types/domain';
 
-type DirectoryTab = 'directories' | 'schedule' | 'assets' | 'report';
+type DirectoryTab = 'directories' | 'one_click' | 'schedule' | 'assets' | 'report';
 
 export default function LaunchDirectoryPage() {
   const [platforms, setPlatforms] = useState<LaunchPlatform[]>([]);
@@ -156,6 +158,7 @@ export default function LaunchDirectoryPage() {
           {(
             [
               { id: 'directories', label: 'Directories' },
+              { id: 'one_click', label: '1-Click Launch' },
               { id: 'schedule', label: 'Priority & 30-Day Plan' },
               { id: 'assets', label: 'Asset Kit & Video' },
               { id: 'report', label: 'Case Studies & Report' },
@@ -188,6 +191,30 @@ export default function LaunchDirectoryPage() {
 
       {activeTab === 'directories' && (
         <>
+
+      <div className="rounded-xl border border-orange-200/80 bg-gradient-to-r from-orange-50/70 via-white to-zinc-50 px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#ff5a00] text-white">
+            <Rocket className="h-4 w-4" />
+          </div>
+          <div>
+            <div className="text-xs font-semibold text-zinc-950">
+              1-Click Multi-Directory Launch
+            </div>
+            <p className="text-[11px] text-zinc-600">
+              Enter your product, tagline, features, images &amp; video once to prepare and launch across all {platforms.length}+ directories.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setActiveTab('one_click')}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-3.5 py-2 text-xs font-medium text-white hover:bg-zinc-800 cursor-pointer shrink-0"
+        >
+          <Rocket className="h-3.5 w-3.5 text-[#ff5a00]" />
+          Open 1-Click Launcher
+        </button>
+      </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="relative">
@@ -382,6 +409,23 @@ export default function LaunchDirectoryPage() {
         ))}
       </div>
         </>
+      )}
+
+      {activeTab === 'one_click' && (
+        <OneClickLaunchBlast
+          platforms={platforms}
+          submissions={submissions}
+          isPreview={isPreview}
+          onBlastComplete={(updated) => {
+            setSubmissions((prev) => {
+              const byId = new Map(prev.map((s) => [s.platformId, s]));
+              for (const item of updated) {
+                byId.set(item.platformId, item);
+              }
+              return Array.from(byId.values());
+            });
+          }}
+        />
       )}
 
       {activeTab === 'schedule' && (

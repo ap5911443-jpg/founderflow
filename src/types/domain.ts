@@ -166,6 +166,50 @@ export interface UserLaunchSubmission {
   updatedAt: string;
 }
 
+export type LaunchPricingModel = 'free' | 'freemium' | 'paid' | 'open_source';
+
+export interface LaunchKit {
+  id: string;
+  userId: string;
+  startupId: string | null;
+  productName: string;
+  websiteUrl: string;
+  tagline: string;
+  description: string;
+  category: string;
+  pricingModel: LaunchPricingModel;
+  features: string[];
+  logoUrl: string;
+  imageUrls: string[];
+  videoUrl: string;
+  makerName: string;
+  makerEmail: string;
+  twitterHandle: string;
+  webhookUrl: string;
+  lastBlastAt: string | null;
+  updatedAt: string;
+}
+
+export interface DirectoryLaunchPacket {
+  platformId: string;
+  platformSlug: string;
+  platformName: string;
+  category: string;
+  submissionUrl: string;
+  trackedUrl: string;
+  headlineTitle: string;
+  tagline: string;
+  shortPitch: string;
+  fullBody: string;
+  features: string[];
+  logoUrl: string;
+  imageUrls: string[];
+  videoUrl: string;
+  dispatchMode: 'portal_packet' | 'webhook_dispatched';
+  dispatchStatus: 'ready' | 'submitted' | 'webhook_sent' | 'webhook_failed';
+  statusNote: string;
+}
+
 export interface MarketingGuide {
   id: string;
   slug: string;

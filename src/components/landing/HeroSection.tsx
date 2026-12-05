@@ -272,7 +272,9 @@ export function HeroSection() {
                         <Layers className="h-4 w-4 text-zinc-700" />
                         Launch Directory
                       </span>
-                      <span className="font-mono text-[11px] text-zinc-500">15+ platforms</span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 border border-orange-200 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#ff5a00]">
+                        1-Click · 15+ sites
+                      </span>
                     </div>
                     <div className="space-y-2">
                       {[

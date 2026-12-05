@@ -390,6 +390,28 @@ function initSchema(db: DatabaseSync) {
       UNIQUE(user_id, item_id)
     );
 
+    CREATE TABLE IF NOT EXISTS launch_kits (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL UNIQUE REFERENCES profiles(id) ON DELETE CASCADE,
+      startup_id TEXT REFERENCES startups(id) ON DELETE SET NULL,
+      product_name TEXT NOT NULL DEFAULT '',
+      website_url TEXT NOT NULL DEFAULT '',
+      tagline TEXT NOT NULL DEFAULT '',
+      description TEXT NOT NULL DEFAULT '',
+      category TEXT NOT NULL DEFAULT 'AI SaaS',
+      pricing_model TEXT NOT NULL DEFAULT 'freemium',
+      features TEXT NOT NULL DEFAULT '[]',
+      logo_url TEXT NOT NULL DEFAULT '',
+      image_urls TEXT NOT NULL DEFAULT '[]',
+      video_url TEXT NOT NULL DEFAULT '',
+      maker_name TEXT NOT NULL DEFAULT '',
+      maker_email TEXT NOT NULL DEFAULT '',
+      twitter_handle TEXT NOT NULL DEFAULT '',
+      webhook_url TEXT NOT NULL DEFAULT '',
+      last_blast_at TEXT,
+      updated_at TEXT NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS feedback_messages (
       id TEXT PRIMARY KEY,
       name TEXT NOT NULL,

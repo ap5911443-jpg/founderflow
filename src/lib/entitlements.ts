@@ -42,7 +42,7 @@ export const PLAN_CONFIGS: Record<'starter' | 'pro', PlanConfig> = {
     features: [
       'Full 14-phase startup roadmap',
       'Core chronological checklists',
-      '15+ Launch directory & submission tracker',
+      '1-Click Multi-Directory Launch Kit across 15+ directories',
       'Core marketing playbooks',
       'Basic content calendar (up to 15 items)',
       'Basic customer lead tracker (up to 25 leads)',

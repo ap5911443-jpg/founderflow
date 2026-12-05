@@ -35,6 +35,13 @@ import {
   upsertToolIntegration,
 } from '@/lib/db/integrations-repository';
 import {
+  buildDirectoryPackets,
+  getLaunchKitByUserId,
+  isSafeWebhookUrl,
+  upsertLaunchKit,
+} from '@/lib/db/launch-kit-repository';
+import { LAUNCH_PLATFORMS } from '@/lib/seed-data';
+import {
   getPlatformReadinessMap,
   listLaunchChecklistCompletedIds,
   setLaunchChecklistItemCompleted,
@@ -658,5 +665,59 @@ describe('FounderFlow Core Platform Tests', () => {
     const unsubToken = signUnsubscribeToken(alice.id);
     expect(verifyUnsubscribeToken(unsubToken)).toBe(alice.id);
     expect(verifyUnsubscribeToken(`${unsubToken}tamper`)).toBeNull();
+  });
+
+  it('persists launch kit details, generates per-directory launch packets, and validates webhook safety', async () => {
+    const maker = localSignUpUser({
+      email: 'maker-blast@founderflow.test',
+      password: 'Password123!',
+      fullName: 'Maker Launch',
+    }).profile;
+
+    const initialKit = await getLaunchKitByUserId(maker.id);
+    expect(initialKit.makerEmail).toBe('maker-blast@founderflow.test');
+
+    const saved = await upsertLaunchKit(maker.id, {
+      productName: 'MetricPulse AI',
+      websiteUrl: 'https://metricpulse.example.com',
+      tagline: 'Turn shipped SaaS builds into recurring revenue',
+      description: 'Automated growth OS for indie founders after shipping code.',
+      category: 'AI SaaS',
+      pricingModel: 'freemium',
+      features: ['14-phase roadmap', '1-click directory packets', 'MRR analytics'],
+      logoUrl: 'https://metricpulse.example.com/logo.png',
+      imageUrls: ['https://metricpulse.example.com/shot1.png'],
+      videoUrl: 'https://www.loom.com/share/demo123',
+      makerName: 'Maker Launch',
+      makerEmail: 'maker@metricpulse.example.com',
+      twitterHandle: '@metricpulse',
+      webhookUrl: 'https://hooks.zapier.com/hooks/catch/123/abc',
+      lastBlastAt: '2026-12-05T12:00:00Z',
+    });
+
+    expect(saved.productName).toBe('MetricPulse AI');
+    expect(saved.features.length).toBe(3);
+    expect(saved.imageUrls.length).toBe(1);
+
+    const reloaded = await getLaunchKitByUserId(maker.id);
+    expect(reloaded.videoUrl).toBe('https://www.loom.com/share/demo123');
+    expect(reloaded.lastBlastAt).toBe('2026-12-05T12:00:00Z');
+
+    const packets = buildDirectoryPackets(reloaded, LAUNCH_PLATFORMS, 'submitted');
+    expect(packets.length).toBe(LAUNCH_PLATFORMS.length);
+
+    const hnPacket = packets.find((p) => p.platformSlug === 'hacker-news');
+    expect(hnPacket?.headlineTitle).toContain('Show HN: MetricPulse AI');
+    expect(hnPacket?.trackedUrl).toContain('utm_source=hacker-news');
+
+    const phPacket = packets.find((p) => p.platformSlug === 'product-hunt');
+    expect(phPacket?.fullBody).toContain('Hey Product Hunt!');
+    expect(phPacket?.videoUrl).toBe('https://www.loom.com/share/demo123');
+
+    expect(isSafeWebhookUrl('https://hooks.zapier.com/hooks/catch/1/2').ok).toBe(true);
+    expect(isSafeWebhookUrl('http://localhost:3000/hook').ok).toBe(false);
+    expect(isSafeWebhookUrl('http://127.0.0.1/hook').ok).toBe(false);
+    expect(isSafeWebhookUrl('http://169.254.169.254/latest').ok).toBe(false);
+    expect(isSafeWebhookUrl('https://10.0.0.5/hook').ok).toBe(false);
   });
 });

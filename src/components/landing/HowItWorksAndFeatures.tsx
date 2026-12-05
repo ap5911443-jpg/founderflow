@@ -58,22 +58,30 @@ export function HowItWorksAndFeatures() {
             </div>
           </ScrollReveal>
 
-          {/* FEATURE 02 — Launch Directory */}
+          {/* FEATURE 02 — 1-Click Launch Directory */}
           <ScrollReveal>
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
               <div className="lg:col-span-7 order-2 lg:order-1">
                 <DirectoryDemoReel />
               </div>
               <div className="lg:col-span-5 order-1 lg:order-2 space-y-4">
-                <span className="inline-flex rounded-full border border-zinc-200 bg-white px-3 py-1 font-mono text-[11px] font-medium text-zinc-700">
-                  FEATURE 02
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 font-mono text-[11px] font-semibold text-[#c2410c]">
+                  FEATURE 02 · NEW 1-CLICK BLAST
                 </span>
                 <h3 className="text-[28px] sm:text-[32px] font-semibold tracking-[-0.025em] text-zinc-900">
-                  Launch directory
+                  1-Click Multi-Directory Launch
                 </h3>
                 <p className="text-[15.5px] text-zinc-500 leading-relaxed">
-                  A searchable database of 15+ SaaS launch platforms — Product Hunt, Uneed, Peerlist, DevHunt, BetaList, G2, and AI directories — with personal submission tracking and notes.
+                  Enter your SaaS name, tagline, features, gallery screenshots, and demo video once — then launch across all 15+ directories (Product Hunt, Uneed, Peerlist, DevHunt, BetaList, G2, and AI directories) in one click.
                 </p>
+                <ul className="space-y-2 text-sm text-zinc-700">
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-[#ff5a00]" /> Reusable Launch Kit: product, tagline, features, images &amp; video
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-[#ff5a00]" /> Tailored per-platform packets, UTM links &amp; optional webhook dispatch
+                  </li>
+                </ul>
               </div>
             </div>
           </ScrollReveal>
