@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Analytics } from '@vercel/analytics/next';
 import { PostHogProvider } from '@/components/analytics/PostHogProvider';
 import { CookieConsentBanner } from '@/components/legal/CookieConsentBanner';
 import './globals.css';
@@ -71,6 +72,7 @@ export default function RootLayout({
           {children}
           <CookieConsentBanner />
         </PostHogProvider>
+        <Analytics />
       </body>
     </html>
   );
